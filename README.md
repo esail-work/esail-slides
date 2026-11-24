@@ -51,6 +51,10 @@ index.html                 landing page listing every presentation
 2. Put the deck's `index.html` in it, with its images in an `images/` subfolder.
 3. Add the deck to the table above and to the root `index.html` landing page.
 
+## Hosting / teardown
+
+The site is served at [slides.esail.work](https://slides.esail.work/) via GitHub Pages, with a Cloudflare CNAME (`slides` → `esail-work.github.io`). If this repository or its Pages site is ever deleted or renamed, the `slides` CNAME in Cloudflare must be removed at the same time. The publishing bot handles DNS.
+
 ## License
 
 Slides and templates are shared under the MIT License. Credit for each presentation is listed on its title slide.
