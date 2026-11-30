@@ -703,6 +703,20 @@
   .placeholder p { margin: 0; }
 
   /* Screenshot in a split column: thin frame */
+  /* Download button (e.g. the Panopto recorder installer) */
+  .btn-download { display: inline-flex; align-items: center; gap: 0.5em; margin-top: 0.6em;
+    padding: 0.45em 0.9em; border-radius: 0.35em; background: var(--maroon); color: #ffffff !important;
+    font-weight: 700; font-size: 0.85em; text-decoration: none; }
+  .split-media .btn-download { font-size: 0.55em; align-self: center; flex: none; }
+  .btn-download:hover { background: var(--maroon-dark); }
+  .btn-download:focus-visible { outline: 0.15em solid var(--focus); outline-offset: 0.15em; }
+  .btn-download svg { width: 1.1em; height: 1.1em; flex: none; }
+  /* Recorder screenshot with a highlighted field and an inset screenshot */
+  .slide .split-media.shot-figure { overflow: visible; }
+  .shot-stack { position: relative; height: 100%; max-width: 100%; aspect-ratio: 1362 / 1116; }
+  .slide .shot-stack img.shot-main { width: 100%; height: 100%; object-fit: contain; border: 1px solid var(--gray-200); box-shadow: 0 0.15em 0.6em rgba(0,0,0,0.15); }
+  .shot-highlight { position: absolute; border: 3px solid var(--maroon); border-radius: 4px; box-shadow: 0 0 0 2px rgba(255,255,255,0.9); }
+  .slide .shot-stack img.shot-inset { position: absolute; right: -2%; bottom: -3%; width: 72%; height: auto; border: 0.12em solid var(--maroon); border-radius: 0.2em; box-shadow: 0 0.3em 1em rgba(0,0,0,0.3); background: #fff; }
   .split-media img.shot { border: 1px solid var(--gray-200); box-shadow: 0 0.15em 0.6em rgba(0,0,0,0.15); height: auto; }
 
   /* Recall vs. apply example pair */
@@ -773,12 +787,12 @@
     <ol>
       <li><a href="#3">Why go beyond play</a></li>
       <li><a href="#5">Plan and record: the desktop recorder</a></li>
-      <li><a href="#8">Build the quiz: types and settings</a></li>
-      <li><a href="#12">Design questions that do more than recall</a></li>
-      <li><a href="#13">Eight ways to use a pause</a></li>
-      <li><a href="#15">Grade and track: Canvas and Stats</a></li>
-      <li><a href="#19">Live demo</a></li>
-      <li><a href="#20">Checklist and help</a></li>
+      <li><a href="#9">Build the quiz: types and settings</a></li>
+      <li><a href="#13">Design questions that do more than recall</a></li>
+      <li><a href="#14">Eight ways to use a pause</a></li>
+      <li><a href="#16">Grade and track: Canvas and Stats</a></li>
+      <li><a href="#20">Live demo</a></li>
+      <li><a href="#21">Checklist and help</a></li>
     </ol>
     <div class="info-banner" role="note">
       <span class="info-icon" aria-hidden="true">i</span>
@@ -934,11 +948,9 @@
           <li><strong>Offline:</strong> records to your drive, uploads later</li>
         </ul>
       </div>
-      <figure class="split-media">
-        <div class="placeholder" role="img" aria-label="Placeholder: screenshot of the Panopto desktop recorder still needed">
-          <p class="placeholder-label">{Placeholder}</p>
-          <p>{Screenshot needed: Panopto for Windows recorder showing audio, video, and Secondary Sources}</p>
-        </div>
+      <figure class="split-media" style="flex-direction:column; gap:0.4em">
+        <img class="shot" src="images/panopto-create-menu.png" alt="Panopto Create menu: Panopto for Windows (record in application) at the top, then Panopto Capture (record in browser).">
+        <a class="btn-download" href="https://tamu.hosted.panopto.com/Panopto/Cache/17.19.0.00001/Software/PanoptoRecorder.exe?arch=Amd64&amp;useCustomBinary=True"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M6 10l6 6 6-6M4 20h16"/></svg>Download Panopto for Windows</a>
       </figure>
     </div>
     <div class="info-banner" role="note">
@@ -947,6 +959,30 @@
     </div>
     <div class="footer" aria-hidden="true"><span>Beyond Play: Designing Interactive Videos</span><span>Record</span></div>
   </section>
+
+  <!-- [07b] Choose the folder -->
+  <section class="slide slide--tight" aria-labelledby="s07b">
+    <h2 id="s07b">Choose the Folder, Then Record</h2>
+    <div class="split split--wide-text">
+      <div class="split-text">
+        <ul>
+          <li><strong>Folder:</strong> pick your course folder before you press <strong>Record</strong></li>
+          <li><strong>Organize:</strong> add subfolders, for example one per module or week (<em>Create New Folder</em>)</li>
+          <li><strong>Name:</strong> replace the date with a clear title</li>
+          <li><strong>Sources:</strong> check your webcam, microphone, and <em>Capture PowerPoint</em> or <em>Main Screen</em></li>
+        </ul>
+      </div>
+      <figure class="split-media shot-figure">
+        <div class="shot-stack">
+          <img class="shot-main" src="images/panopto-recorder.png" alt="Panopto for Windows recorder: Record button, Session Settings with Folder and Name, Primary Sources (webcam, microphone), and Secondary Sources (PowerPoint, main screen).">
+          <span class="shot-highlight" style="left:26.9%; top:16.1%; width:72.3%; height:4.3%" aria-hidden="true"></span>
+          <img class="shot-inset" src="images/panopto-folder-picker.png" alt="The Folder list: course folders under Quick access, My Folder, and buttons for Offline Recording and Create New Folder.">
+        </div>
+      </figure>
+    </div>
+    <div class="footer" aria-hidden="true"><span>Beyond Play: Designing Interactive Videos</span><span>Record</span></div>
+  </section>
+
 
   <!-- [08] Chapter: Build the quiz -->
   <section class="slide slide--chapter" aria-labelledby="s08">
