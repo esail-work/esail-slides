@@ -736,6 +736,10 @@
   .q-example ol { list-style: upper-alpha; margin: 0.3em 0 0 !important; }
   .q-example li { margin-bottom: 0.1em; }
   .q-example .correct { font-weight: 700; }
+  /* Equal-height example boxes side by side */
+  .pair > div { display: flex; flex-direction: column; }
+  .pair > div > ul { min-height: 4em; }
+  .pair > div > .q-example { flex: 1; }
 
   /* Strategy grid: 4 x 2 cards */
   .strategy-grid { flex: 1; display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: 1fr 1fr; gap: 0.6em; min-height: 0; margin-bottom: 0.4em; }
@@ -847,7 +851,7 @@
     <p class="chapter-lead">Decide where the questions go before you press record.</p>
   </section>
 
-  <!-- [06a] Plan first: ALTERNATE version (phases match slide "Recall During, Apply at the End").
+  <!-- [06a] Plan first: ALTERNATE version (phases match slide "CFUs Recall, Wrap-up Apply").
        Keep this or the original [06], then delete the other. If you delete one, also
        lower the agenda links after slide 6 by 1 (#9 -> #8, #13 -> #12, etc.). -->
   <section class="slide slide--viz" aria-labelledby="s06a">
@@ -1096,12 +1100,12 @@
 
   <!-- [12] Question design -->
   <section class="slide" aria-labelledby="s12">
-    <h2 id="s12">Recall During, Apply at the End</h2>
+    <h2 id="s12">CFUs Recall, Wrap-up Apply</h2>
     <div class="pair">
       <div>
-        <h3>During the video: recall</h3>
+        <h3>CFUs: recall</h3>
         <ul>
-          <li>Short checks at each break keep students following along (remember, understand)</li>
+          <li>Quick checks at each question slide keep students on track (remember, understand)</li>
         </ul>
         <div class="q-example">
           <p class="q-label">Example: Multiple Choice</p>
@@ -1114,7 +1118,7 @@
         </div>
       </div>
       <div>
-        <h3>At the end: an applied case</h3>
+        <h3>Wrap-up: an applied case</h3>
         <ul>
           <li>A new scenario checks comprehension and application (apply, analyze)</li>
         </ul>
