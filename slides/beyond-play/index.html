@@ -717,6 +717,10 @@
   .slide .shot-stack img.shot-main { width: 100%; height: 100%; object-fit: contain; border: 1px solid var(--gray-200); box-shadow: 0 0.15em 0.6em rgba(0,0,0,0.15); }
   .shot-highlight { position: absolute; border: 3px solid var(--maroon); border-radius: 4px; box-shadow: 0 0 0 2px rgba(255,255,255,0.9); }
   .slide .shot-stack img.shot-inset { position: absolute; right: -2%; bottom: -3%; width: 72%; height: auto; border: 0.12em solid var(--maroon); border-radius: 0.2em; box-shadow: 0 0.3em 1em rgba(0,0,0,0.3); background: #fff; }
+  /* Numbered step badges and outlines placed over a screenshot (percent positions) */
+  .step-badge { position: absolute; transform: translate(-50%, -50%); width: 1.5em; height: 1.5em; border-radius: 50%;
+    background: #c8102e; color: #ffffff; border: 0.12em solid #ffffff; box-shadow: 0 0.05em 0.25em rgba(0,0,0,0.35);
+    font-size: 0.55em; font-weight: 700; display: flex; align-items: center; justify-content: center; }
   .split-media img.shot { border: 1px solid var(--gray-200); box-shadow: 0 0.15em 0.6em rgba(0,0,0,0.15); height: auto; }
 
   /* Recall vs. apply example pair */
@@ -788,11 +792,11 @@
       <li><a href="#3">Why go beyond play</a></li>
       <li><a href="#5">Plan and record: the desktop recorder</a></li>
       <li><a href="#9">Build the quiz: types and settings</a></li>
-      <li><a href="#13">Design questions that do more than recall</a></li>
-      <li><a href="#14">Eight ways to use a pause</a></li>
-      <li><a href="#16">Grade and track: Canvas and Stats</a></li>
-      <li><a href="#20">Live demo</a></li>
-      <li><a href="#21">Checklist and help</a></li>
+      <li><a href="#14">Design questions that do more than recall</a></li>
+      <li><a href="#15">Eight ways to use a pause</a></li>
+      <li><a href="#17">Grade and track: Canvas and Stats</a></li>
+      <li><a href="#21">Live demo</a></li>
+      <li><a href="#22">Checklist and help</a></li>
     </ol>
     <div class="info-banner" role="note">
       <span class="info-icon" aria-hidden="true">i</span>
@@ -996,19 +1000,41 @@
     <h2 id="s09">Add a Quiz to Your Video</h2>
     <div class="split split--demo">
       <div class="split-text">
-        <ol style="font-size:0.8em">
+        <ol>
           <li>Open the video and select <strong>Edit</strong></li>
           <li>On the timeline, find the question slide you planned</li>
           <li>Click that spot, then <strong>Quizzes &rarr; Add a Quiz</strong></li>
-          <li>Pick the type and use the same question text, then add the answers</li>
-          <li><strong>Done &rarr; Finish</strong>, then <strong>Apply</strong></li>
         </ol>
-        <p class="slide-note">The quiz covers the whole screen, so the question slide can&rsquo;t hold a graphic students need to answer.</p>
       </div>
       <figure class="split-media shot-figure">
         <div class="shot-stack" style="aspect-ratio: 1852 / 1097; height: auto; width: 100%;">
           <img class="shot-main" src="images/panopto-editor-quizzes.png" alt="Panopto editor: the playhead stopped at a slide on the timeline&rsquo;s slide row, with that slide, Quizzes in the left menu, and the Add a Quiz button outlined.">
           <img class="shot-inset" style="width: 28%; left: -3%; right: auto; bottom: -6%;" src="images/panopto-edit-menu.png" alt="A video's menu in My Folder, opened from its three-dot button, with Edit outlined at the top.">
+        </div>
+      </figure>
+    </div>
+    <div class="footer" aria-hidden="true"><span>Beyond Play: Designing Interactive Videos</span><span>Quizzes</span></div>
+  </section>
+
+  <!-- [09b] Write the question, then Apply -->
+  <section class="slide" aria-labelledby="s09b">
+    <h2 id="s09b">Write the Question, Then Apply</h2>
+    <div class="split split--demo">
+      <div class="split-text">
+        <ol start="4">
+          <li>Pick the type and use the same question text, then add the answers</li>
+          <li><strong>Done &rarr; Finish</strong>, then <strong>Apply</strong></li>
+        </ol>
+        <p class="slide-note">Add a correct-answer explanation: students see it when <em>Review</em> is on.</p>
+        <p class="slide-note">The quiz covers the whole screen, so the question slide can&rsquo;t hold a graphic students need to answer.</p>
+      </div>
+      <figure class="split-media shot-figure">
+        <div class="shot-stack" style="aspect-ratio: 1272 / 600; height: auto; width: 100%;">
+          <img class="shot-main" src="images/panopto-quiz-builder.png" alt="Panopto quiz builder: a question with three answers and a correct-answer explanation, the question type menu open (True/False, Multiple Choice, Multiple Select, Fill In The Blank), and the Apply button at the top.">
+          <span class="shot-highlight" style="left:75.9%; top:12.6%; width:23.1%; height:46%" aria-hidden="true"></span>
+          <span class="step-badge" style="left:75.9%; top:36%" aria-hidden="true">4</span>
+          <span class="shot-highlight" style="left:74.4%; top:1.7%; width:5.1%; height:5.6%" aria-hidden="true"></span>
+          <span class="step-badge" style="left:72%; top:4.5%" aria-hidden="true">5</span>
         </div>
       </figure>
     </div>
@@ -1157,21 +1183,29 @@
   <!-- [16] Canvas assignment -->
   <section class="slide" aria-labelledby="s16">
     <h2 id="s16">Send Quiz Scores to Canvas</h2>
-    <div class="split">
+    <div class="split split--demo">
       <div class="split-text">
-        <ol>
-          <li><strong>Assignments &rarr; + Assignment</strong></li>
-          <li>Submission type: <strong>External Tool</strong></li>
-          <li><strong>Find &rarr; Panopto</strong></li>
+        <ol style="font-size:0.8em">
+          <li>In a Canvas module, click <strong>+</strong> to add an item</li>
+          <li>Choose <strong>External Tool</strong></li>
+          <li>Select <strong>Panopto</strong></li>
           <li>Choose <strong>Grade based on quiz results</strong></li>
           <li>Select the video &rarr; <strong>Insert</strong></li>
-          <li>Set points and due date, then save</li>
+          <li><strong>Add Item</strong>, then publish it</li>
         </ol>
+        <p class="slide-note">{Confirm: where faculty set points and the due date when the video is added from a module.}</p>
       </div>
-      <figure class="split-media">
-        <div class="placeholder" role="img" aria-label="Placeholder: screenshot of the Canvas External Tool picker still needed">
-          <p class="placeholder-label">{Placeholder}</p>
-          <p>{Screenshot needed: Canvas External Tool picker with Panopto and &ldquo;Grade based on quiz results&rdquo;}</p>
+      <figure class="split-media shot-figure">
+        <div class="shot-stack" style="aspect-ratio: 1852 / 1097; height: auto; width: 100%;">
+          <img class="shot-main" src="images/canvas-add-external-tool.png" alt="Canvas Modules page with the Add Item dialog open: External Tool chosen in the Add list and Panopto at the top of the tool list, with the module&rsquo;s plus button and the Add Item button marked.">
+          <span class="shot-highlight" style="left:67.6%; top:83.4%; width:2.9%; height:5.8%" aria-hidden="true"></span>
+          <span class="step-badge" style="left:65.4%; top:86.3%" aria-hidden="true">1</span>
+          <span class="shot-highlight" style="left:27.8%; top:29.7%; width:15%; height:4.1%" aria-hidden="true"></span>
+          <span class="step-badge" style="left:25.4%; top:31.7%" aria-hidden="true">2</span>
+          <span class="shot-highlight" style="left:27.6%; top:38.9%; width:43.5%; height:4.9%" aria-hidden="true"></span>
+          <span class="step-badge" style="left:25.4%; top:41.3%" aria-hidden="true">3</span>
+          <span class="shot-highlight" style="left:68.2%; top:75.4%; width:6.6%; height:4.6%" aria-hidden="true"></span>
+          <span class="step-badge" style="left:66%; top:77.7%" aria-hidden="true">6</span>
         </div>
       </figure>
     </div>
