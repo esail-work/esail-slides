@@ -1,0 +1,1483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Beyond Play: Designing Interactive Videos (Draft)</title>
+<!--
+  Accessible HTML Slide Template
+
+  HOW TO USE
+  - Each slide is a <section class="slide ..."> with one heading.
+    Copy a slide, change its text, delete the slides you don't need.
+  - Navigate: Right/Left arrows, Page Up/Down, Space, Home, End.
+  - Handout view (all slides as tiles, best for screen readers and
+    printing): press H or use the "Handout view" button. Click a tile, or
+    its "Slide N" button, to present from that slide.
+  - Every informative image needs alt text (~120-150 characters max);
+    put longer detail in the slide text or a linked description.
+    Decorative images use alt="" so screen readers skip them.
+  - Glossary: press G or use the "Glossary" button. Terms live in the
+    <dialog id="glossary"> near the end of the file, grouped under <h3>s.
+  - Colors are set once in :root below. Keep text contrast at 4.5:1 or more.
+-->
+<style>
+  :root {
+    /* Color palette.
+       Primary: maroon and white. Secondary: neutrals and dark tones
+       for background floods, hierarchy and grounding. Accents: sparingly.
+       Text pairings (contrast with white / with #202020):
+         maroon 15.7 / -     dark maroon 17.6 / -   light maroon 9.6 / -
+         #202020 16.3 / -    #3E3E3E 10.7 / -       #707070 5.0 / -  (white text: large or bold only)
+         #D1D1D1  -  / 10.7  sand #D6D3C4  -  / 10.8 */
+    --maroon: #500000;        /* maroon (primary) */
+    --white: #ffffff;         /* primary */
+    --gray-900: #202020;      /* secondary */
+    --gray-700: #3e3e3e;      /* secondary */
+    --gray-500: #707070;      /* secondary */
+    --gray-200: #d1d1d1;      /* secondary */
+    --sand: #d6d3c4;          /* secondary */
+    --maroon-dark: #3c0000;   /* accent, use sparingly */
+    --maroon-light: #732f2f;  /* accent, use sparingly */
+
+    /* Roles used by the layouts (change these to restyle the deck) */
+    --accent: var(--maroon);
+    --accent-dark: var(--maroon-dark);
+    --heading: var(--maroon-light);   /* slide titles: Light Maroon, 9.6:1 on white */
+    --accent-soft: color-mix(in srgb, var(--sand) 45%, #ffffff);  /* light tint for highlights */
+    --ink: var(--gray-900);   /* body text */
+    --muted: var(--gray-700); /* secondary text (10.7:1 on white) */
+    --paper: var(--white);    /* slide background */
+    --stage: var(--gray-900); /* area around the slide */
+    --focus: #1a5fb4;              /* keyboard focus outline: blue on purpose, so it
+                                      stays visible on maroon, gray and white */
+    --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    background: var(--stage);
+    color: var(--ink);
+    font-family: var(--font);
+  }
+
+  /* ---------- Deck and slide frame (16:9, scales to the window) ---------- */
+  .deck {
+    height: 100vh;
+    display: grid;
+    place-items: center;
+  }
+  /* --slide-w is the slide's width. Text size is a fixed ratio of it, so a
+     slide looks the same at any size: full screen, a tile, or a printed page. */
+  :root { --slide-w: min(100vw, calc(100vh * 16 / 9)); }
+  .slide {
+    position: relative;
+    width: var(--slide-w);
+    aspect-ratio: 16 / 9;
+    background: var(--paper);
+    overflow: hidden;
+    font-size: calc(var(--slide-w) * 0.024);   /* all sizes below are in em */
+    line-height: 1.35;
+    padding: 6% 7% 7%;
+    display: flex;
+    flex-direction: column;
+  }
+  .slide[hidden] { display: none; }
+
+  .slide h1, .slide h2 { margin: 0 0 0.6em; line-height: 1.15; }
+  .slide h1 { font-size: 2.6em; }
+  .slide h2 { font-size: 1.75em; color: var(--heading); }
+  .slide h2:focus, .slide h1:focus { outline: none; }
+
+  .slide ul, .slide ol { margin: 0; padding-left: 1.2em; }
+  .slide li { margin: 0 0 0.55em; }
+  .slide li::marker { color: var(--accent); }
+  .slide p { margin: 0 0 0.6em; }
+
+  .slide a { color: var(--accent); text-underline-offset: 0.15em; }
+  .slide :not(pre) > code { font-size: 0.85em; }   /* inline code matches text size */
+
+  /* Footer line on content slides */
+  .slide .footer {
+    position: absolute;
+    left: 7%; right: 7%; bottom: 3.5%;
+    display: flex; justify-content: space-between;
+    font-size: 0.55em; color: var(--muted);
+    border-top: 0.12em solid var(--accent);
+    padding-top: 0.6em;
+  }
+
+  /* ---------- Layouts ---------- */
+
+  /* Title slide */
+  .slide--title {
+    justify-content: center;
+    background: linear-gradient(135deg, var(--accent) 0%, var(--accent-dark) 100%);
+    color: #ffffff;
+  }
+  .slide--title .subtitle { font-size: 1.2em; margin-bottom: 1.6em; opacity: 0.95; }
+  .slide--title .meta { font-size: 0.85em; border-left: 0.2em solid #ffffff; padding-left: 0.8em; }
+  .slide--title .meta p { margin: 0.15em 0; }
+  /* Engineering Studio text mark in the title slide's bottom-right corner.
+     Light on the maroon background so the words stay readable. */
+  .slide--title .title-logo {
+    position: absolute; right: 7%; bottom: 8%;
+    margin: 0;
+    font-size: 0.95em;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    line-height: 1.15;
+    opacity: 0.95;
+    color: #ffffff;
+  }
+
+  /* Chapter (section divider) slide */
+  .slide--chapter {
+    justify-content: center;
+    background: var(--accent);
+    color: #ffffff;
+  }
+  .slide--chapter .chapter-number {
+    font-size: 0.9em; letter-spacing: 0.15em; text-transform: uppercase; margin-bottom: 0.4em;
+  }
+  .slide--chapter h2 { color: #ffffff; font-size: 2.4em; }
+  .slide--chapter .chapter-lead { font-size: 1.05em; max-width: 70%; opacity: 0.95; }
+
+  /* Agenda: numbered list in two columns when long */
+  .slide--agenda ol { columns: 2; column-gap: 3em; font-size: 1.05em; }
+  .slide--agenda li { break-inside: avoid; }
+  /* Agenda items can link to their chapter slide (href="#N"): same color as
+     the text; Light Maroon and underlined on hover; no visited color */
+  .slide--agenda a, .slide--agenda a:visited { color: inherit; text-decoration: none; }
+  .slide--agenda a:hover { color: var(--maroon-light); text-decoration: underline; }
+
+  /* Text left, image right (and the reverse) */
+  .split {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5%;
+    align-items: center;
+    min-height: 0;
+  }
+  .split--reverse .split-text { order: 2; }
+  .split--reverse .split-media { order: 1; }
+  .split-media { margin: 0; min-height: 0; }
+  .split-media img { width: 100%; max-height: 100%; object-fit: contain; display: block; }
+
+  figure figcaption {
+    font-size: 0.6em; color: var(--muted); margin-top: 0.5em;
+  }
+
+  /* Title and full-width image */
+  .slide--image .full-figure {
+    flex: 1; margin: 0; min-height: 0;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+  }
+  .slide--image .full-figure img {
+    max-width: 100%; max-height: 92%; object-fit: contain; display: block;
+  }
+
+
+  /* Example: a screenshot or graphic with a short description underneath.
+     The description is small (about 12 pt on a standard slide) and sits
+     above the footer. */
+  .slide--example .example-figure {
+    flex: 1; margin: 0; min-height: 0;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .slide--example .example-figure img {
+    width: 100%; height: 100%; object-fit: contain; display: block;
+    border: 1px solid var(--gray-200);
+  }
+  .slide--example .example-note {
+    font-size: 0.52em; line-height: 1.45; color: var(--muted);
+    margin: 0.9em 0 0; max-width: 62em;
+  }
+  .slide--example .example-note p { margin: 0 0 0.4em; }
+
+  /* Full-bleed image with a key phrase */
+  .slide--bleed { padding: 0; justify-content: center; align-items: center; }
+  .slide--bleed .bleed-image {
+    position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+  }
+  .slide--bleed .key-phrase {
+    position: relative;
+    max-width: 70%;
+    background: rgba(255, 255, 255, 0.78);   /* translucent white box */
+    padding: 1em 1.4em;
+    border-radius: 0.3em;
+    text-align: center;
+  }
+  .slide--bleed .key-phrase h2 {
+    margin: 0;
+    color: var(--ink);
+    font-size: 2em;
+    text-shadow: 0 0.04em 0.12em rgba(0, 0, 0, 0.35);   /* subtle shadow */
+  }
+
+  /* Conclusion: highlighted takeaways */
+  .slide--conclusion ul { list-style: none; padding: 0; }
+  .slide--conclusion li {
+    background: var(--accent-soft);
+    border-left: 0.25em solid var(--accent);
+    padding: 0.5em 0.8em;
+  }
+
+  /* Contact */
+  .slide--contact dl {
+    display: grid; grid-template-columns: max-content 1fr; gap: 0.6em 1.2em; margin: 0;
+  }
+  .slide--contact dt { font-weight: 700; color: var(--accent); }
+  .slide--contact dd { margin: 0; overflow-wrap: anywhere; }
+  .slide--contact .credit { margin-top: 1.4em; font-size: 0.8em; color: var(--muted); }
+
+  /* Thank you */
+  .slide--thanks {
+    justify-content: center; align-items: center; text-align: center;
+    background: linear-gradient(135deg, var(--accent) 0%, var(--accent-dark) 100%);
+    color: #ffffff;
+  }
+  .slide--thanks h2 { color: #ffffff; font-size: 3em; }
+  .slide--thanks a { color: #ffffff; }
+
+
+  /* Code and explanation: explanation left (30%), code right (70%) */
+  .code-split {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 3fr 7fr;
+    gap: 4%;
+    min-height: 0;
+  }
+  .code-split .explain { align-self: center; font-size: 0.85em; }
+  .code-split .explain ul { padding-left: 1.1em; }
+  .code-split pre.code { font-size: 0.58em; }
+
+  /* Code blocks: dark panel, line numbers, LaTeX highlighting */
+  pre.code {
+    margin: 0;
+    min-height: 0;
+    overflow: auto;
+    background: var(--gray-900);
+    color: #e6e6e6;
+    border-radius: 0.3em;
+    padding: 0.8em 1em;
+    font: 0.5em/1.5 ui-monospace, "Cascadia Code", Consolas, "Courier New", monospace;
+    counter-reset: line;
+    tab-size: 2;
+  }
+  pre.code:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+  pre.code .ln { white-space: pre; }   /* inline: each line ends with its own newline */
+  pre.code .ln::before {
+    counter-increment: line;
+    content: counter(line) / "";          /* line numbers are not read aloud */
+    display: inline-block;
+    width: 2.6em; margin-right: 1.2em;
+    text-align: right; color: #8b949e;
+  }
+  pre.code .tok-cmd   { color: #ff9e9e; }                 /* \commands */
+  pre.code .tok-com   { color: #9fb3c8; font-style: italic; } /* % comments */
+  pre.code .tok-brace { color: #ffd479; }                 /* { } [ ] */
+
+  /* File viewer: a scrollable file with a header bar */
+  .file-view { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  .file-view .file-bar {
+    display: flex; justify-content: space-between; align-items: center;
+    background: var(--gray-700); color: #ffffff;
+    font-size: 0.55em; padding: 0.5em 1em;
+    border-radius: 0.3em 0.3em 0 0;
+  }
+  .file-view .file-bar a { color: #ffd479; }
+  .file-view pre.code { flex: 1; border-radius: 0 0 0.3em 0.3em; }
+
+
+  /* ---------- Chapter divider with photo ----------
+     Default: light card (highest contrast). Variants: add chapter--gradient
+     (maroon fade) or chapter--panel (dark panel) to the <section>.
+     Photos with empty space on the left work best. The photo is decorative
+     here (alt=""), because the slide's meaning is in its text. */
+  .slide--chapter-image { padding: 0; justify-content: center; background: var(--gray-900); }
+  .slide--chapter-image .bg {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    object-fit: cover; object-position: right center;
+  }
+  .slide--chapter-image .chapter-content { position: relative; z-index: 2; }
+  .slide--chapter-image .chapter-number {
+    font-size: 0.9em; letter-spacing: 0.15em; text-transform: uppercase; margin-bottom: 0.4em;
+  }
+  .slide--chapter-image h2 { font-size: 1.9em; margin-bottom: 0.5em; }
+  .slide--chapter-image .chapter-lead { font-size: 1.05em; margin: 0; }
+
+  /* Default: light card, dark text, a touch of white glow to lift the text */
+  .slide--chapter-image .chapter-content {
+    width: 42%; margin-left: 6%;
+    background: rgba(255, 255, 255, 0.90);
+    border-top: 0.3em solid var(--accent);
+    border-radius: 0.3em;
+    padding: 1.2em 1.4em;
+    box-shadow: 0 0.3em 1.2em rgba(0, 0, 0, 0.35);
+  }
+  .slide--chapter-image .chapter-number { color: var(--gray-700); font-weight: 700; }
+  .slide--chapter-image h2 { color: var(--heading); }
+  .slide--chapter-image .chapter-lead { color: var(--gray-700); }
+  .slide--chapter-image .chapter-content > * { text-shadow: 0 0 0.12em rgba(255, 255, 255, 0.9); }
+
+  /* Variant: narrower card closer to the edge, for photos whose subject
+     starts near the middle. Add chapter--narrow to the <section>. */
+  .chapter--narrow .chapter-content { width: 33%; margin-left: 4%; }
+  .chapter--narrow h2 { font-size: 1.7em; }
+
+  /* Variant: maroon gradient from the left, white text */
+  .chapter--gradient::before {
+    content: ""; position: absolute; inset: 0; z-index: 1;
+    background: linear-gradient(90deg,
+      rgba(60, 0, 0, 0.94) 0%, rgba(60, 0, 0, 0.90) 38%,      /* #3C0000 dark maroon */
+      rgba(80, 0, 0, 0.55) 52%, rgba(80, 0, 0, 0) 68%);       /* #500000 maroon */
+  }
+  /* Variant: dark translucent panel on the left half, white text */
+  .chapter--panel .panel {
+    position: absolute; top: 0; bottom: 0; left: 0; width: 50%; z-index: 1;
+    background: rgba(32, 32, 32, 0.80);     /* #202020 */
+    backdrop-filter: blur(4px);
+    border-right: 0.35em solid var(--accent);
+  }
+  .chapter--gradient .chapter-content,
+  .chapter--panel .chapter-content {
+    background: none; border: 0; border-radius: 0; padding: 0; box-shadow: none;
+    margin-left: 7%;
+  }
+  .chapter--gradient .chapter-content { width: 46%; }
+  .chapter--panel .chapter-content { width: 40%; }
+  .chapter--gradient .chapter-content > *,
+  .chapter--panel .chapter-content > * {
+    color: #ffffff; text-shadow: 0 0.05em 0.2em rgba(0, 0, 0, 0.45);
+  }
+  .chapter--gradient .chapter-number, .chapter--panel .chapter-number { font-weight: 400; }
+
+
+  /* Brand palette reference slide */
+  .swatches {
+    list-style: none; padding: 0 !important; margin: 0;
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5em;
+  }
+  .swatches .swatch {
+    margin: 0; padding: 0.5em 0.7em; border-radius: 0.25em;
+    display: flex; flex-direction: column; font-size: 0.6em; line-height: 1.3;
+  }
+  .swatches .swatch strong { font-size: 1.15em; }
+  .swatches .swatch code { color: inherit; }
+  .palette-note { margin-top: 1.6em; font-size: 0.6em; color: var(--muted); }
+
+  /* ---------- Info banner ----------
+     A note at the bottom of a slide, e.g. a link to more details.
+     <div class="info-banner" role="note">
+       <span class="info-icon" aria-hidden="true">i</span>
+       <p>Text with a <a href="...">descriptive link</a></p>
+     </div> */
+  .info-banner {
+    margin-top: auto;                       /* sits at the bottom, above the footer */
+    margin-bottom: 1.4em;
+    display: flex; align-items: center; gap: 0.7em;
+    background: var(--accent-soft);
+    border-left: 0.25em solid var(--accent);
+    border-radius: 0.25em;
+    padding: 0.55em 0.9em;
+    font-size: 0.75em;
+  }
+  .info-banner p { margin: 0; }
+  .info-banner .info-icon {
+    flex: none;
+    width: 1.5em; height: 1.5em; border-radius: 50%;
+    background: var(--accent); color: #ffffff;
+    display: grid; place-items: center;
+    font: italic 700 1em/1 Georgia, "Times New Roman", serif;
+  }
+
+  /* ---------- Background color options (brand palette) ----------
+     Add one class to a <section class="slide ...">. Text color is set to a
+     pairing that passes WCAG AA contrast. */
+  .bg-maroon, .bg-maroon-dark, .bg-maroon-light,
+  .bg-gray-900, .bg-gray-700, .bg-gray-500 { color: #ffffff; }
+  .bg-maroon       { background: var(--maroon); }
+  .bg-maroon-dark  { background: var(--maroon-dark); }
+  .bg-maroon-light { background: var(--maroon-light); }
+  .bg-gray-900     { background: var(--gray-900); }
+  .bg-gray-700     { background: var(--gray-700); }
+  .bg-gray-500     { background: var(--gray-500); }  /* white text 5.0:1: avoid small or thin text */
+  .bg-gray-200     { background: var(--gray-200); }
+  .bg-sand         { background: var(--sand); }
+  /* On dark backgrounds, headings, links and markers turn white */
+  .bg-maroon h2, .bg-maroon-dark h2, .bg-maroon-light h2,
+  .bg-gray-900 h2, .bg-gray-700 h2, .bg-gray-500 h2,
+  .bg-maroon a, .bg-maroon-dark a, .bg-maroon-light a,
+  .bg-gray-900 a, .bg-gray-700 a, .bg-gray-500 a { color: #ffffff; }
+  .bg-maroon li::marker, .bg-maroon-dark li::marker, .bg-maroon-light li::marker,
+  .bg-gray-900 li::marker, .bg-gray-700 li::marker, .bg-gray-500 li::marker { color: #ffffff; }
+  .bg-maroon .footer, .bg-maroon-dark .footer, .bg-maroon-light .footer,
+  .bg-gray-900 .footer, .bg-gray-700 .footer, .bg-gray-500 .footer { color: #ffffff; border-top-color: #ffffff; }
+  /* On light gray and sand, keep maroon headings and dark text */
+  .bg-gray-200 .footer, .bg-sand .footer { color: var(--gray-900); }
+
+
+  /* ---------- Glossary (press G) ----------
+     A dialog over the slides. Esc or the Close button returns to the slide. */
+  .glossary {
+    width: min(66rem, 94vw); max-height: 90vh; padding: 0;
+    border: 0; border-top: 0.35rem solid var(--accent); border-radius: 0.4rem;
+    background: var(--paper); color: var(--ink);
+    font-family: inherit; font-size: 1.25rem; line-height: 1.5;   /* readable when projected */
+    box-shadow: 0 0.5rem 2rem rgba(0, 0, 0, 0.45);
+  }
+  .glossary::backdrop { background: rgba(20, 20, 20, 0.6); }
+  .glossary[open] { display: flex; flex-direction: column; }
+  .glossary-head {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1rem;
+    padding: 1rem 1.5rem; border-bottom: 1px solid var(--gray-200);
+  }
+  .glossary-head h2 { margin: 0; flex: 1; font-size: 1.6rem; color: var(--heading); }
+  .glossary-head label { font-size: 0.95rem; color: var(--muted); }
+  .glossary-head input {
+    font: inherit; padding: 0.3rem 0.6rem; width: 14rem;
+    border: 1px solid var(--gray-500); border-radius: 0.3rem;
+  }
+  .glossary-close {
+    font: inherit; padding: 0.3rem 0.9rem; cursor: pointer;
+    background: var(--accent); color: #ffffff; border: 0; border-radius: 0.3rem;
+  }
+  .glossary-body { overflow-y: auto; padding: 0.5rem 1.5rem 1.5rem; }
+  .glossary-body h3 {
+    margin: 1.2rem 0 0.4rem; font-size: 1.1rem; color: var(--accent);
+    text-transform: uppercase; letter-spacing: 0.08em;
+  }
+  .glossary-body dl { margin: 0; }
+  .glossary-body .term { padding: 0.55rem 0; border-bottom: 1px solid #ecebe6; }
+  .glossary-body dt { font-weight: 700; }
+  .glossary-body dd { margin: 0.15rem 0 0; }
+  .glossary-body a { color: var(--accent); }
+  .glossary-empty { color: var(--muted); }
+
+
+  /* Planned-image placeholder (draft decks only) */
+  .placeholder {
+    align-self: center;
+    border: 0.12em dashed #9a8a8a; border-radius: 0.4em;
+    background: #faf6f6; color: #5a4a4a;
+    padding: 1.2em; font-size: 0.75em; line-height: 1.4;
+    min-height: 60%; display: flex; flex-direction: column; justify-content: center;
+  }
+  .placeholder-label {
+    font-size: 0.8em; font-weight: 700; letter-spacing: 0.1em;
+    text-transform: uppercase; color: var(--accent); margin-bottom: 0.5em;
+  }
+  .slide .split-text ul { font-size: 0.95em; }
+  .slide .split-media { height: 100%; display: flex; align-items: center; justify-content: center; }
+  .slide .split-media img { width: 100%; height: 100%; object-fit: contain; }
+  .slide--image .full-figure img { width: 100%; height: 100%; max-height: 100%; object-fit: contain; }
+  .slide--dense ul { font-size: 0.88em; }
+  /* Sub-bullets: smaller and tighter so the parent points stay dominant */
+  .slide li > ul { font-size: 0.85em; margin: 0.25em 0 0; }
+  .slide li li { margin-bottom: 0.2em; }
+
+  /* ---------- Additions for "Accessible Math in LaTeX and PDF" ----------
+     Layouts this deck needs that the template doesn't have yet. Same tokens,
+     so they can move into the shared template as is. */
+
+  /* Two or four text columns, each with an h3 */
+  .cols-2, .compare { flex: 1; display: grid; gap: 4%; min-height: 0; align-content: start; }
+  .cols-2 { grid-template-columns: 1fr 1fr; }
+  .compare { grid-template-columns: repeat(4, 1fr); gap: 2.5%; }
+  .cols-2 h3, .compare h3 { margin: 0 0 0.5em; font-size: 1em; color: var(--accent); }
+  .cols-2 ul { font-size: 0.9em; }
+  .compare > div { border-top: 0.2em solid var(--accent); padding-top: 0.6em; }
+  .compare ul { font-size: 0.6em; margin-bottom: 0.5em; }
+  .compare li { margin-bottom: 0.3em; }
+  .compare h3 { font-size: 0.9em; }
+  .compare .compare-label {
+    font-size: 0.62em; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.08em; color: var(--muted); margin: 0 0 0.3em;
+  }
+
+  /* Split with a wider text column (e.g. text + QR code) */
+  .split--wide-text { grid-template-columns: 3fr 2fr; }
+  .split--wide-text ol, .split--wide-text > .split-text > ul { font-size: 0.9em; }
+  .qr-figure { flex-direction: column; text-align: center; }
+  .slide .qr-figure img { width: 70%; height: auto; max-height: 70%; }
+  .qr-figure figcaption { font-size: 0.6em; }
+
+  /* Data tables: header row in maroon, group rows in sand */
+  .data-table { border-collapse: collapse; width: 100%; font-size: 0.66em; }
+  .data-table th, .data-table td {
+    text-align: left; padding: 0.35em 0.7em; border-bottom: 1px solid var(--gray-200);
+  }
+  .data-table thead th { background: var(--accent); color: #ffffff; }
+  .data-table tbody th { font-weight: 600; }
+  .data-table tr.group th {
+    background: var(--accent-soft); color: var(--accent);
+    text-transform: uppercase; letter-spacing: 0.08em; font-size: 0.85em;
+  }
+  .data-table--compare { font-size: 0.75em; }
+  .data-table--dense { font-size: 0.58em; }
+  .data-table--dense th, .data-table--dense td { padding: 0.25em 0.7em; }
+  .data-table--compare td { text-align: center; }
+
+  /* Comparison matrix: row headers left, one column per option */
+  .data-table--matrix { font-size: 0.56em; table-layout: fixed; }
+  .data-table--matrix th, .data-table--matrix td { vertical-align: top; padding: 0.32em 0.6em; }
+  .data-table--matrix thead th:first-child { width: 19%; }
+
+  /* Three screenshot panels with captions */
+  .tag-panels { flex: 1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 3%; min-height: 0; }
+  .tag-panels figure { margin: 0; display: flex; flex-direction: column; min-height: 0; }
+  .tag-panels .placeholder { flex: 1; min-height: 0; align-self: stretch; font-size: 0.6em; }
+  .tag-panels img { flex: 1; min-height: 0; width: 100%; object-fit: contain; }
+  .tag-panels figcaption { margin-top: 0.4em; font-size: 0.66em; font-weight: 600; color: var(--ink); text-align: center; }
+
+  /* Small note under slide content, above the footer */
+  .slide-note { font-size: 0.55em; color: var(--muted); margin: 0.8em 0 1.2em; }
+
+  /* Matrix cells with several short points */
+  .data-table--matrix td p { margin: 0 0 0.35em; }
+  .data-table--matrix tbody th { background: var(--accent-soft); color: var(--accent); }
+  .data-table--matrix thead td { background: transparent; border-bottom-color: transparent; }
+
+  /* Example + evaluation: screenshot left, verdict right */
+  .split--evaluate { grid-template-columns: 3fr 2fr; }
+  .split--evaluate .split-media img { border: 1px solid var(--gray-200); box-shadow: 0 0.15em 0.6em rgba(0,0,0,0.15); width: auto; max-width: 100%; height: auto; max-height: 100%; }
+  .eval-label {
+    font-size: 0.6em; font-weight: 700; letter-spacing: 0.12em;
+    text-transform: uppercase; color: var(--muted); margin: 0 0 0.3em;
+  }
+  .eval-example { font-size: 1.05em; font-weight: 700; margin: 0 0 1.4em; }
+  .eval { display: flex; align-items: center; gap: 0.5em; font-size: 1.15em; font-weight: 700; margin: 0; }
+  .eval-icon {
+    flex: none; width: 1.6em; height: 1.6em; border-radius: 50%;
+    display: grid; place-items: center; color: #ffffff; font-size: 0.85em;
+  }
+  .eval--pass { color: #1e6b2a; }          /* 6.6:1 on white */
+  .eval--pass .eval-icon { background: #1e6b2a; }
+  .eval--fail { color: #a4161a; }          /* 7.0:1 on white */
+  .eval--fail .eval-icon { background: #a4161a; }
+
+  /* Long titles that should stay on one line */
+  .slide--long-title h2 { font-size: 1.5em; }
+  /* Dense comparison matrix slide */
+  .slide--matrix h2 { margin-bottom: 0.4em; }
+  .slide--matrix .data-table--matrix { font-size: 0.43em; line-height: 1.3; }
+  .slide--matrix .data-table--matrix tbody th { width: 14%; }
+  .slide--matrix .data-table--matrix thead th:nth-child(4) { width: 27%; }
+  .slide--matrix .data-table--matrix th, .slide--matrix .data-table--matrix td { padding: 0.3em 0.55em; }
+  .slide--matrix .data-table--matrix thead th { font-size: 1.2em; }
+  .slide--matrix .data-table--matrix tbody th { font-size: 1.1em; }
+
+  /* ---------- Controls ---------- */
+  .controls {
+    position: fixed; right: 1rem; top: 1rem;   /* top right: empty on every layout */
+    display: flex; gap: 0.4rem; align-items: center;
+    background: rgba(0, 0, 0, 0.7); color: #ffffff;
+    padding: 0.35rem 0.5rem; border-radius: 0.4rem;
+    font-size: 0.9rem;
+    opacity: 0.35; transition: opacity 0.2s;
+  }
+  .controls:hover, .controls:focus-within { opacity: 1; }
+  .controls button {
+    font: inherit; color: #ffffff; background: transparent;
+    border: 1px solid rgba(255, 255, 255, 0.6); border-radius: 0.3rem;
+    padding: 0.25rem 0.6rem; cursor: pointer;
+  }
+  .controls .counter { min-width: 4.5em; text-align: center; }
+  :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+  .controls button:focus-visible { outline-color: #ffffff; }
+
+  .visually-hidden {
+    position: fixed !important; top: 0; left: 0;   /* fixed: never adds page scroll */
+    width: 1px; height: 1px; overflow: hidden;
+    clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap;
+  }
+
+  /* Slide view never scrolls: the slide always fits the window.
+     (Handout view scrolls normally.) */
+  body:not(.handout) { overflow: hidden; }
+
+  /* ---------- Handout view: all slides as tiles ---------- */
+  /* Click a tile (or its "Go to slide" button) to present from that slide. */
+  body.handout {
+    --cols: 3;
+    --gap: 1.5rem;
+    --slide-w: calc((100vw - 4rem - 20px - (var(--cols) - 1) * var(--gap)) / var(--cols));
+  }
+  @media (max-width: 1100px) { body.handout { --cols: 2; } }
+  @media (max-width: 700px)  { body.handout { --cols: 1; } }
+  body.handout .deck {
+    height: auto;
+    display: grid;
+    grid-template-columns: repeat(var(--cols), var(--slide-w));
+    gap: var(--gap);
+    justify-content: center;
+    padding: 4rem 2rem 2rem;
+  }
+  body.handout .slide {
+    box-shadow: 0 0.2rem 1rem rgba(0, 0, 0, 0.4);
+    cursor: pointer;
+  }
+  body.handout .slide[hidden] { display: flex; }
+  body.handout .slide:hover { outline: 3px solid #ffffff; }
+
+  /* "Go to slide N" button on each tile (handout view only) */
+  .tile-go { display: none; }
+  body.handout .tile-go {
+    display: block;
+    position: absolute; top: 0.5rem; left: 0.5rem; z-index: 2;
+    font: 600 0.8rem var(--font);
+    color: #ffffff; background: rgba(0, 0, 0, 0.75);
+    border: 1px solid rgba(255, 255, 255, 0.7); border-radius: 0.3rem;
+    padding: 0.2rem 0.5rem; cursor: pointer;
+  }
+  body.handout .tile-go:focus-visible { outline: 3px solid #ffffff; }
+
+  /* ---------- Print: one slide per page ---------- */
+  @media print {
+    @page { size: landscape; margin: 0; }
+    :root, body.handout { --slide-w: 100vw; }
+    .tile-go { display: none !important; }
+    body { background: #ffffff; }
+    .controls { display: none; }
+    .deck, body.handout .deck { height: auto; display: block; padding: 0; }
+    .slide, .slide[hidden], body.handout .slide[hidden] {
+      display: flex; width: 100vw; break-after: page; box-shadow: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; }
+  }
+
+  /* ---------- Additions for "Beyond Play" ----------
+     Same tokens as the template; can move into the shared template as is. */
+
+  /* Draft badge on the title slide (from the Agentic AI deck) */
+  .slide--title .draft-badge {
+    display: inline-block; align-self: flex-start; width: auto;
+    margin: 0 0 0.8em; padding: 0.15em 0.6em;
+    border: 1px solid rgba(255,255,255,0.85); border-radius: 0.2em;
+    font-size: 0.7em; font-weight: 650; letter-spacing: 0.08em; text-transform: uppercase;
+  }
+
+  /* Diagram slides (from the Agentic AI deck) */
+  .slide--viz { padding-top: 5%; }
+  .viz {
+    flex: 1; margin: 0 0 1em; min-height: 0;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .viz svg { width: 100%; height: 100%; display: block; }
+  .viz svg text { font-family: var(--font); fill: var(--gray-900); }
+  .viz svg .t  { font-size: 15px; }
+  .viz svg .ts { font-size: 12.5px; fill: var(--gray-700); }
+  .viz svg .th { font-size: 16px; font-weight: 700; }
+  .viz svg .big { font-size: 30px; font-weight: 700; fill: var(--maroon); }
+  .viz svg .arr { stroke: #707070; stroke-width: 2; fill: none; }
+  .viz svg .c-teal rect   { fill: #ffffff; stroke: var(--maroon-light); stroke-width: 1.5; }
+  .viz svg .c-amber rect  { fill: var(--sand); stroke: var(--gray-700); }
+  .viz svg .c-purple rect { fill: #f5e9e9; stroke: var(--maroon); stroke-width: 1.5; }
+  .viz svg .c-purple text { fill: var(--maroon-dark); }
+  .viz svg .num circle { fill: var(--maroon); }
+  .viz svg .num text { fill: #ffffff; font-weight: 700; font-size: 14px; }
+  .viz-bullets { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3%; list-style: none; padding: 0 !important; font-size: 0.8em; margin-bottom: 1.6em !important; }
+  .viz-bullets li { border-top: 0.2em solid var(--accent); padding-top: 0.4em; margin: 0; }
+
+  /* Three cards in a row (research, columns of ideas) */
+  .cards-3 { flex: 1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 3%; min-height: 0; align-content: start; }
+  .card {
+    background: var(--accent-soft); border-top: 0.25em solid var(--accent);
+    border-radius: 0.25em; padding: 0.8em 0.9em;
+  }
+  .card h3 { margin: 0 0 0.15em; font-size: 0.95em; color: var(--accent); }
+  .card .card-cite { margin: 0 0 0.6em; font-size: 0.6em; color: var(--muted); font-weight: 600; letter-spacing: 0.04em; }
+  .card p { font-size: 0.78em; margin: 0 0 0.4em; }
+  .card .card-take { font-weight: 700; color: var(--ink); }
+
+  /* Placeholder inside a split column: fill the column */
+  .split-media .placeholder { width: 100%; aspect-ratio: 16 / 9; min-height: 0; }
+  .placeholder p { margin: 0; }
+
+  /* Screenshot in a split column: thin frame */
+  .split-media img.shot { border: 1px solid var(--gray-200); box-shadow: 0 0.15em 0.6em rgba(0,0,0,0.15); height: auto; }
+
+  /* Recall vs. apply example pair */
+  .pair { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 4%; min-height: 0; align-content: start; }
+  .pair h3 { margin: 0 0 0.3em; font-size: 1em; color: var(--accent); }
+  .pair ul { font-size: 0.78em; margin-bottom: 0.6em !important; }
+  .pair li { margin-bottom: 0.25em; }
+  .q-example {
+    border: 1px solid var(--gray-200); border-left: 0.3em solid var(--accent);
+    border-radius: 0.25em; padding: 0.6em 0.8em; font-size: 0.66em; background: #fbfaf7;
+  }
+  .q-example .q-label { font-size: 0.85em; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin: 0 0 0.3em; }
+  .q-example ol { list-style: upper-alpha; margin: 0.3em 0 0 !important; }
+  .q-example li { margin-bottom: 0.1em; }
+  .q-example .correct { font-weight: 700; }
+
+  /* Strategy grid: 4 x 2 cards */
+  .strategy-grid { flex: 1; display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: 1fr 1fr; gap: 0.6em; min-height: 0; margin-bottom: 0.4em; }
+  .strategy-grid .s {
+    border-top: 0.22em solid var(--accent); background: #fbfaf7;
+    padding: 0.45em 0.6em; border-radius: 0.2em; display: flex; flex-direction: column;
+  }
+  .strategy-grid h3 { margin: 0 0 0.25em; font-size: 0.72em; color: var(--accent); line-height: 1.2; }
+  .strategy-grid p { margin: 0 0 0.3em; font-size: 0.56em; line-height: 1.3; }
+  .strategy-grid .tool { margin-top: auto; font-size: 0.54em; font-weight: 700; color: var(--gray-900); background: var(--accent-soft); padding: 0.25em 0.45em; border-radius: 0.2em; margin-bottom: 0; }
+
+  /* Checklist markers */
+  .slide--checklist ul { list-style: none; padding: 0; columns: 2; column-gap: 2.5em; font-size: 0.9em; }
+  .slide--checklist li { break-inside: avoid; position: relative; padding-left: 1.6em; }
+  .slide--checklist li::before {
+    content: ""; position: absolute; left: 0; top: 0.2em;
+    width: 0.9em; height: 0.9em; border: 0.14em solid var(--accent); border-radius: 0.15em;
+  }
+
+  /* References: small two-column list */
+  .refs { columns: 2; column-gap: 2.5em; font-size: 0.5em; line-height: 1.4; padding-left: 1.2em; }
+  .refs li { break-inside: avoid; margin-bottom: 0.5em; }
+  .refs a { overflow-wrap: anywhere; }
+
+  /* Smaller list text where a slide has a table or banner below */
+  .slide--tight ul, .slide--tight ol { font-size: 0.86em; }
+  .slide--tight li { margin-bottom: 0.4em; }
+  .data-table--types { font-size: 0.72em; }
+  .split--demo { grid-template-columns: 2fr 3fr; gap: 4%; }
+  .slide--viz .viz-bullets { font-size: 0.85em; }
+  .data-table--types td, .data-table--types th { padding: 0.5em 0.8em; vertical-align: top; }
+</style>
+</head>
+<body>
+
+<main class="deck" id="deck">
+
+  <!-- [01] Title -->
+  <section class="slide slide--title" aria-labelledby="s01">
+    <p class="draft-badge">Draft</p>
+    <h1 id="s01">Beyond Play: Designing Interactive Videos</h1>
+    <p class="subtitle">Turn prerecorded course videos into active learning with Panopto quizzes</p>
+    <div class="meta">
+      <p>Gerry Pedraza, eSAIL</p>
+      <p>Live workshop: Tuesday, December 1, 2026, 2:00 PM CT</p>
+    </div>
+    <p class="title-logo">eSAIL<br>Texas A&amp;M University</p>
+  </section>
+
+  <!-- [02] Agenda -->
+  <section class="slide slide--agenda" aria-labelledby="s02">
+    <h2 id="s02">Today&rsquo;s Plan</h2>
+    <ol>
+      <li><a href="#3">Why go beyond play</a></li>
+      <li><a href="#5">Plan and record: the desktop recorder</a></li>
+      <li><a href="#8">Build the quiz: types and settings</a></li>
+      <li><a href="#12">Design questions that do more than recall</a></li>
+      <li><a href="#13">Eight ways to use a pause</a></li>
+      <li><a href="#15">Grade and track: Canvas and Stats</a></li>
+      <li><a href="#19">Live demo</a></li>
+      <li><a href="#20">Checklist and help</a></li>
+    </ol>
+    <div class="info-banner" role="note">
+      <span class="info-icon" aria-hidden="true">i</span>
+      <p>Focus: online courses with prerecorded videos. Press <strong>G</strong> for the glossary and <strong>H</strong> for the handout view.</p>
+    </div>
+    <div class="footer" aria-hidden="true"><span>Beyond Play: Designing Interactive Videos</span><span>Agenda</span></div>
+  </section>
+
+  <!-- [03] Why go beyond play -->
+  <section class="slide" aria-labelledby="s03">
+    <h2 id="s03">Why Go Beyond Play?</h2>
+    <div class="cards-3">
+      <div class="card">
+        <h3>Questions keep minds on task</h3>
+        <p class="card-cite">Szpunar, Khan &amp; Schacter, 2013</p>
+        <p>Brief tests during an online lecture video reduced mind-wandering and improved final test scores.</p>
+        <p class="card-take">Ask during the video, not only after it.</p>
+      </div>
+      <div class="card">
+        <h3>Shorter holds attention</h3>
+        <p class="card-cite">Guo, Kim &amp; Rubin, 2014</p>
+        <p>In online course videos, engagement dropped as videos got longer. Segments of about six minutes or less held attention best.</p>
+        <p class="card-take">Chunk the video; put questions at the seams.</p>
+      </div>
+      <div class="card">
+        <h3>Interaction makes viewing active</h3>
+        <p class="card-cite">Brame, 2016</p>
+        <p>A review of video research: embedded questions, signaling, and focused segments help students process what they watch.</p>
+        <p class="card-take">Give students something to do.</p>
+      </div>
+    </div>
+    <p class="slide-note">Full references on the References slide and in the handout view (press H).</p>
+    <div class="footer" aria-hidden="true"><span>Beyond Play: Designing Interactive Videos</span><span>Why</span></div>
+  </section>
+
+  <!-- [04] Key phrase -->
+  <section class="slide slide--bleed" aria-labelledby="s04">
+    <img class="bleed-image" src="images/background.jpg" alt="">
+    <div class="key-phrase">
+      <h2 id="s04">Every question is a reason to keep watching</h2>
+    </div>
+  </section>
+
+  <!-- [05] Chapter: Plan and record -->
+  <section class="slide slide--chapter" aria-labelledby="s05">
+    <p class="chapter-number">Part 1</p>
+    <h2 id="s05">Plan and Record</h2>
+    <p class="chapter-lead">Decide where the questions go before you press record.</p>
+  </section>
+
+  <!-- [06] Plan first -->
+  <section class="slide slide--viz" aria-labelledby="s06">
+    <h2 id="s06">Plan First, Then Record</h2>
+    <figure class="viz">
+<svg viewBox="0 0 900 230" role="img" aria-labelledby="s06-t s06-d"><title id="s06-t">Five planning steps before recording</title><desc id="s06-d">Step 1: write the objective. Step 2: chunk into short segments. Step 3: write the final applied case. Step 4: mark a recall check at each break. Step 5: record with the desktop recorder.</desc>
+  <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#707070"/></marker></defs>
+  <g class="c-teal"><rect x="5" y="40" width="152" height="150" rx="8"/></g>
+  <g class="c-teal"><rect x="190" y="40" width="152" height="150" rx="8"/></g>
+  <g class="c-purple"><rect x="375" y="40" width="152" height="150" rx="8"/></g>
+  <g class="c-teal"><rect x="560" y="40" width="152" height="150" rx="8"/></g>
+  <g class="c-amber"><rect x="745" y="40" width="152" height="150" rx="8"/></g>
+  <g class="num"><circle cx="81" cy="40" r="16"/><text x="81" y="45" text-anchor="middle">1</text></g>
+  <g class="num"><circle cx="266" cy="40" r="16"/><text x="266" y="45" text-anchor="middle">2</text></g>
+  <g class="num"><circle cx="451" cy="40" r="16"/><text x="451" y="45" text-anchor="middle">3</text></g>
+  <g class="num"><circle cx="636" cy="40" r="16"/><text x="636" y="45" text-anchor="middle">4</text></g>
+  <g class="num"><circle cx="821" cy="40" r="16"/><text x="821" y="45" text-anchor="middle">5</text></g>
+  <text class="th" x="81" y="90" text-anchor="middle">Objective</text>
+  <text class="ts" x="81" y="118" text-anchor="middle">What should students</text>
+  <text class="ts" x="81" y="135" text-anchor="middle">be able to do?</text>
+  <text class="th" x="266" y="90" text-anchor="middle">Chunk</text>
+  <text class="ts" x="266" y="118" text-anchor="middle">Short segments,</text>
+  <text class="ts" x="266" y="135" text-anchor="middle">about 6 minutes</text>
+  <text class="th" x="451" y="90" text-anchor="middle" style="fill:#3c0000">Final case</text>
+  <text class="ts" x="451" y="118" text-anchor="middle" style="fill:#732f2f">Write the applied</text>
+  <text class="ts" x="451" y="135" text-anchor="middle" style="fill:#732f2f">question first</text>
+  <text class="th" x="636" y="90" text-anchor="middle">Recall checks</text>
+  <text class="ts" x="636" y="118" text-anchor="middle">One at each break</text>
+  <text class="ts" x="636" y="135" text-anchor="middle">between segments</text>
+  <text class="th" x="821" y="90" text-anchor="middle">Record</text>
+  <text class="ts" x="821" y="118" text-anchor="middle">Desktop recorder,</text>
+  <text class="ts" x="821" y="135" text-anchor="middle">then add quizzes</text>
+  <path class="arr" d="M159,115 L186,115" marker-end="url(#ah)"/>
+  <path class="arr" d="M344,115 L371,115" marker-end="url(#ah)"/>
+  <path class="arr" d="M529,115 L556,115" marker-end="url(#ah)"/>
+  <path class="arr" d="M714,115 L741,115" marker-end="url(#ah)"/>
+</svg>
+    </figure>
+    <ul class="viz-bullets">
+      <li>Start from the objective, not the slides</li>
+      <li>Say &ldquo;pause and think&rdquo; where a quiz will appear</li>
+      <li>Short pieces are easier to fix and reuse</li>
+    </ul>
+    <div class="footer" aria-hidden="true"><span>Beyond Play: Designing Interactive Videos</span><span>Plan</span></div>
+  </section>
+
+  <!-- [07] Desktop recorder -->
+  <section class="slide slide--tight" aria-labelledby="s07">
+    <h2 id="s07">Record with the Desktop Recorder</h2>
+    <div class="split split--wide-text">
+      <div class="split-text">
+        <ul>
+          <li><strong>Launch:</strong> Canvas <em>Panopto</em> tab &rarr; Create &rarr; Panopto for Windows or Mac</li>
+          <li><strong>Inputs:</strong> microphone, webcam, screen, PowerPoint, extra cameras (<em>Secondary Sources</em>)</li>
+          <li><strong>Slides:</strong> open PowerPoint locally, present full screen</li>
+          <li><strong>Offline:</strong> records to your drive, uploads later</li>
+        </ul>
+      </div>
+      <figure class="split-media">
+        <div class="placeholder" role="img" aria-label="Placeholder: screenshot of the Panopto desktop recorder still needed">
+          <p class="placeholder-label">{Placeholder}</p>
+          <p>{Screenshot needed: Panopto for Windows recorder showing audio, video, and Secondary Sources}</p>
+        </div>
+      </figure>
+    </div>
+    <div class="info-banner" role="note">
+      <span class="info-icon" aria-hidden="true">i</span>
+      <p>Can&rsquo;t install software? Use <strong>Panopto Capture</strong> (Create &rarr; Panopto Capture) in Chrome, Edge, or Firefox. Don&rsquo;t use a private window.</p>
+    </div>
+    <div class="footer" aria-hidden="true"><span>Beyond Play: Designing Interactive Videos</span><span>Record</span></div>
+  </section>
+
+  <!-- [08] Chapter: Build the quiz -->
+  <section class="slide slide--chapter" aria-labelledby="s08">
+    <p class="chapter-number">Part 2</p>
+    <h2 id="s08">Build the Quiz</h2>
+    <p class="chapter-lead">The interactivity you can use in Panopto today, with no add-ons.</p>
+  </section>
+
+  <!-- [09] Add a quiz -->
+  <section class="slide" aria-labelledby="s09">
+    <h2 id="s09">Add a Quiz to Your Video</h2>
+    <div class="split">
+      <div class="split-text">
+        <ol>
+          <li>Open the video and select <strong>Edit</strong></li>
+          <li>Click the timeline where the quiz should appear</li>
+          <li>Choose <strong>Quizzes &rarr; Add a Quiz</strong></li>
+          <li>Name it and add questions</li>
+          <li><strong>Done &rarr; Finish</strong>, then <strong>Apply</strong> (or Publish)</li>
+        </ol>
+        <p class="slide-note">The video pauses at each quiz until the viewer answers.</p>
+      </div>
+      <figure class="split-media">
+        <div class="placeholder" role="img" aria-label="Placeholder: screenshot of the Panopto quiz builder still needed">
+          <p class="placeholder-label">{Placeholder}</p>
+          <p>{Screenshot needed: Panopto editor with the quiz builder open on the timeline}</p>
+        </div>
+      </figure>
+    </div>
+    <div class="footer" aria-hidden="true"><span>Beyond Play: Designing Interactive Videos</span><span>Quizzes</span></div>
+  </section>
+
+  <!-- [10] Question types -->
+  <section class="slide" aria-labelledby="s10">
+    <h2 id="s10">Four Question Types</h2>
+    <table class="data-table data-table--types">
+      <caption class="visually-hidden">Panopto quiz question types and when to use each</caption>
+      <thead>
+        <tr><th scope="col">Type</th><th scope="col">How it works</th><th scope="col">Good for</th></tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">True/False</th><td>One statement, true or false</td><td>Quick checks; easy to guess</td></tr>
+        <tr><th scope="row">Multiple Choice</th><td>One correct answer</td><td>Applied cases: a short scenario, one best action</td></tr>
+        <tr><th scope="row">Multiple Select</th><td>More than one correct answer; viewers must pick all of them. <strong>No partial credit</strong></td><td>Cases with several right steps</td></tr>
+        <tr><th scope="row">Fill in the Blank</th><td>Exact words, graded automatically</td><td>A key term or value. Not for open answers</td></tr>
+      </tbody>
+    </table>
+    <div class="info-banner" role="note">
+      <span class="info-icon" aria-hidden="true">i</span>
+      <p>Only viewers <strong>signed in</strong> to Panopto can take a quiz. There is no essay or short-answer type.</p>
+    </div>
+    <div class="footer" aria-hidden="true"><span>Beyond Play: Designing Interactive Videos</span><span>Quizzes</span></div>
+  </section>
+
+  <!-- [11] Quiz settings -->
+  <section class="slide slide--tight" aria-labelledby="s11">
+    <h2 id="s11">Quiz Settings That Matter</h2>
+    <div class="split split--wide-text">
+      <div class="split-text">
+        <ul>
+          <li><strong>Retake:</strong> allowed or not. Panopto keeps only the <em>last</em> score</li>
+          <li><strong>Show grade</strong> after the quiz</li>
+          <li><strong>Review:</strong> show correct answers and your explanations</li>
+          <li><strong>Block advancing:</strong> viewers can&rsquo;t skip ahead until they answer</li>
+        </ul>
+      </div>
+      <figure class="split-media">
+        <div class="placeholder" role="img" aria-label="Placeholder: screenshot of the quiz options page still needed">
+          <p class="placeholder-label">{Placeholder}</p>
+          <p>{Screenshot needed: Panopto quiz Options page with the four settings}</p>
+        </div>
+      </figure>
+    </div>
+    <div class="info-banner" role="note">
+      <span class="info-icon" aria-hidden="true">!</span>
+      <p>Changing settings keeps results. <strong>Editing questions erases results.</strong> Finish questions before students watch.</p>
+    </div>
+    <div class="footer" aria-hidden="true"><span>Beyond Play: Designing Interactive Videos</span><span>Quizzes</span></div>
+  </section>
+
+  <!-- [12] Question design -->
+  <section class="slide" aria-labelledby="s12">
+    <h2 id="s12">Recall During, Apply at the End</h2>
+    <div class="pair">
+      <div>
+        <h3>During the video: recall</h3>
+        <ul>
+          <li>Short checks at each break keep students following along (remember, understand)</li>
+        </ul>
+        <div class="q-example">
+          <p class="q-label">Example: Multiple Choice</p>
+          <p>Which setting stops viewers from skipping past a quiz?</p>
+          <ol>
+            <li>Allow retakes</li>
+            <li class="correct">Block advancing until answered (correct)</li>
+            <li>Show grade after the quiz</li>
+          </ol>
+        </div>
+      </div>
+      <div>
+        <h3>At the end: an applied case</h3>
+        <ul>
+          <li>A new scenario checks comprehension and application (apply, analyze)</li>
+        </ul>
+        <div class="q-example">
+          <p class="q-label">Example: Multiple Choice</p>
+          <p>Panopto shows a student finished the quiz, but Canvas has no score. Most likely cause?</p>
+          <ol>
+            <li>Retakes were turned off</li>
+            <li class="correct">They skipped the assignment link (correct)</li>
+            <li>The quiz used Fill in the Blank</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+    <p class="slide-note">Anderson &amp; Krathwohl (2001); fact-only quizzes did not build higher-order skills, mixed quizzes did (Agarwal, 2019).</p>
+    <div class="footer" aria-hidden="true"><span>Beyond Play: Designing Interactive Videos</span><span>Question design</span></div>
+  </section>
+
+  <!-- [13] Eight strategies -->
+  <section class="slide" aria-labelledby="s13">
+    <h2 id="s13">Eight Ways to Use a Pause</h2>
+    <div class="strategy-grid">
+      <div class="s"><h3>Framing questions</h3><p>A guiding question at the start of a segment</p><p class="tool">Quiz at 0:00</p></div>
+      <div class="s"><h3>Prediction</h3><p>&ldquo;What happens next?&rdquo; before the reveal</p><p class="tool">Multiple Choice quiz</p></div>
+      <div class="s"><h3>Incremental problem-solving</h3><p>Answer each step of a worked example, then see the solution</p><p class="tool">Quiz per step + review</p></div>
+      <div class="s"><h3>Retrieval practice</h3><p>Revisit earlier material at natural breaks</p><p class="tool">Quizzes at breaks</p></div>
+      <div class="s"><h3>Assign tasks</h3><p>Pause for guided notes or a short exercise</p><p class="tool">Quiz prompt + Notes</p></div>
+      <div class="s"><h3>Segment and structure</h3><p>Mark topic changes and chapters</p><p class="tool">Contents (chapters)</p></div>
+      <div class="s"><h3>Annotate</h3><p>Add commentary, extra material, or links</p><p class="tool">Discussion post, quiz explanation</p></div>
+      <div class="s"><h3>Reflection</h3><p>Prompt thoughtful processing at key moments</p><p class="tool">Discussion prompt</p></div>
+    </div>
+    <p class="slide-note">Strategies from eSAIL&rsquo;s July 2026 &ldquo;Beyond Play&rdquo; workshop, mapped to Panopto tools.</p>
+    <div class="footer" aria-hidden="true"><span>Beyond Play: Designing Interactive Videos</span><span>Strategies</span></div>
+  </section>
+
+  <!-- [14] Other interactivity -->
+  <section class="slide" aria-labelledby="s14">
+    <h2 id="s14">Other Interactive Tools</h2>
+    <div class="cols-2">
+      <div>
+        <h3>Contents (chapters)</h3>
+        <ul>
+          <li>Timestamped chapter titles students can jump to</li>
+          <li>Quizzes show up in Contents too</li>
+          <li>Helps students review one part, not the whole video</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Discussions</h3>
+        <ul>
+          <li>Comments pinned to a moment in the video</li>
+          <li>Download the whole discussion as a text file</li>
+          <li>Delete or hide a comment; turn discussions off for a video or folder</li>
+        </ul>
+      </div>
+    </div>
+    <div class="info-banner" role="note">
+      <span class="info-icon" aria-hidden="true">i</span>
+      <p><strong>Hotspots and branching</strong> come from a paid add-on (Elai, Panopto&rsquo;s AI Video Studio). They are not part of core Panopto.</p>
+    </div>
+    <div class="footer" aria-hidden="true"><span>Beyond Play: Designing Interactive Videos</span><span>Interactivity</span></div>
+  </section>
+
+  <!-- [15] Chapter: Grade and track -->
+  <section class="slide slide--chapter" aria-labelledby="s15">
+    <p class="chapter-number">Part 3</p>
+    <h2 id="s15">Grade and Track</h2>
+    <p class="chapter-lead">Send quiz scores to Canvas and see how students watch.</p>
+  </section>
+
+  <!-- [16] Canvas assignment -->
+  <section class="slide" aria-labelledby="s16">
+    <h2 id="s16">Send Quiz Scores to Canvas</h2>
+    <div class="split">
+      <div class="split-text">
+        <ol>
+          <li><strong>Assignments &rarr; + Assignment</strong></li>
+          <li>Submission type: <strong>External Tool</strong></li>
+          <li><strong>Find &rarr; Panopto</strong></li>
+          <li>Choose <strong>Grade based on quiz results</strong></li>
+          <li>Select the video &rarr; <strong>Insert</strong></li>
+          <li>Set points and due date, then save</li>
+        </ol>
+      </div>
+      <figure class="split-media">
+        <div class="placeholder" role="img" aria-label="Placeholder: screenshot of the Canvas External Tool picker still needed">
+          <p class="placeholder-label">{Placeholder}</p>
+          <p>{Screenshot needed: Canvas External Tool picker with Panopto and &ldquo;Grade based on quiz results&rdquo;}</p>
+        </div>
+      </figure>
+    </div>
+    <div class="footer" aria-hidden="true"><span>Beyond Play: Designing Interactive Videos</span><span>Canvas</span></div>
+  </section>
+
+  <!-- [17] Score formula -->
+  <section class="slide slide--viz" aria-labelledby="s17">
+    <h2 id="s17">How the Canvas Score Is Calculated</h2>
+    <figure class="viz">
+<svg viewBox="0 0 900 220" role="img" aria-labelledby="s17-t s17-d"><title id="s17-t">Canvas score formula</title><desc id="s17-d">Score equals correct answers divided by total questions, times the assignment points. Example: 8 of 10 correct on a 20-point assignment gives 16 points.</desc>
+  <g class="c-teal"><rect x="10" y="20" width="230" height="110" rx="8"/></g>
+  <g class="c-teal"><rect x="330" y="20" width="230" height="110" rx="8"/></g>
+  <g class="c-purple"><rect x="660" y="20" width="230" height="110" rx="8"/></g>
+  <text class="th" x="125" y="62" text-anchor="middle">Correct answers</text>
+  <line x1="45" y1="76" x2="205" y2="76" stroke="#3e3e3e" stroke-width="2"/>
+  <text class="th" x="125" y="104" text-anchor="middle">Total questions</text>
+  <text class="big" x="285" y="86" text-anchor="middle">&#215;</text>
+  <text class="th" x="445" y="70" text-anchor="middle">Assignment points</text>
+  <text class="ts" x="445" y="96" text-anchor="middle">you set in Canvas</text>
+  <text class="big" x="610" y="86" text-anchor="middle">=</text>
+  <text class="th" x="775" y="70" text-anchor="middle" style="fill:#3c0000">Canvas score</text>
+  <text class="ts" x="775" y="96" text-anchor="middle" style="fill:#732f2f">one score per video</text>
+  <text class="t" x="450" y="185" text-anchor="middle">Example: 8 of 10 correct on a 20-point assignment &#8594; 8 &#247; 10 &#215; 20 = 16 points</text>
+</svg>
+    </figure>
+    <ul class="viz-bullets">
+      <li>All quizzes in one video roll up into one score</li>
+      <li>Students must open the video from the <strong>assignment link</strong></li>
+      <li>No partial credit on Multiple Select</li>
+    </ul>
+    <div class="footer" aria-hidden="true"><span>Beyond Play: Designing Interactive Videos</span><span>Canvas</span></div>
+  </section>
+
+  <!-- [18] Tracking engagement -->
+  <section class="slide" aria-labelledby="s18">
+    <h2 id="s18">See How Students Engage</h2>
+    <div class="cols-2">
+      <div>
+        <h3>Stats: who watched, how far</h3>
+        <ul>
+          <li>Select <strong>Stats</strong> on a video or a folder</li>
+          <li>Views, minutes watched, percent complete</li>
+          <li>Look for where viewers drop off or rewatch</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Quiz Results: how they answered</h3>
+        <ul>
+          <li>Video <strong>Settings &rarr; Quiz Results</strong></li>
+          <li>Score per quiz and per student</li>
+          <li>Download the details as a CSV file (last attempt counts)</li>
+        </ul>
+      </div>
+    </div>
+    <div class="info-banner" role="note">
+      <span class="info-icon" aria-hidden="true">i</span>
+      <p>Use results to fix the video: a question most students miss usually points to a part that needs a clearer explanation.</p>
+    </div>
+    <div class="footer" aria-hidden="true"><span>Beyond Play: Designing Interactive Videos</span><span>Engagement</span></div>
+  </section>
+
+  <!-- [19] Live demo -->
+  <section class="slide slide--tight" aria-labelledby="s19">
+    <h2 id="s19">Live Demo</h2>
+    <div class="split split--demo">
+      <div class="split-text">
+        <ol>
+          <li>Start in Canvas: the <strong>Panopto</strong> tab</li>
+          <li>Open a recorded video and select <strong>Edit</strong></li>
+          <li>Add a recall quiz mid-video</li>
+          <li>Add an applied case at the end</li>
+          <li>Set options, then <strong>Apply</strong></li>
+          <li>Link it as a Canvas assignment; open Stats</li>
+        </ol>
+      </div>
+      <figure class="split-media">
+        <img class="shot" src="images/canvas-course-nav.png" alt="A Texas A&amp;M Canvas test course with the course menu on the left, including Assignments and Panopto.">
+      </figure>
+    </div>
+    <div class="footer" aria-hidden="true"><span>Beyond Play: Designing Interactive Videos</span><span>Demo</span></div>
+  </section>
+
+  <!-- [20] Checklist -->
+  <section class="slide slide--checklist" aria-labelledby="s20">
+    <h2 id="s20">Your Interactive Video Checklist</h2>
+    <ul>
+      <li>One clear objective per video</li>
+      <li>Segments of about six minutes</li>
+      <li>A recall check at each break</li>
+      <li>An applied case at the end</li>
+      <li>Explanations written for review</li>
+      <li>Settings chosen: retake, review, block advancing</li>
+      <li>Questions final before students watch</li>
+      <li>Canvas assignment: Grade based on quiz results</li>
+      <li>Captions checked for accuracy</li>
+      <li>Stats and Quiz Results reviewed after the first week</li>
+    </ul>
+    <div class="footer" aria-hidden="true"><span>Beyond Play: Designing Interactive Videos</span><span>Checklist</span></div>
+  </section>
+
+  <!-- [21] Help -->
+  <section class="slide slide--contact" aria-labelledby="s21">
+    <h2 id="s21">Where to Get Help</h2>
+    <dl>
+      <dt>eSAIL</dt>
+      <dd><a href="mailto:eSAIL@tamu.edu">eSAIL@tamu.edu</a>: help designing and building interactive videos for online courses</dd>
+      <dt>TAMU Panopto page</dt>
+      <dd><a href="https://lms.tamu.edu/tools/lms-tools/panopto.html">lms.tamu.edu/tools/lms-tools/panopto.html</a>: recording, quizzes, Canvas assignments, FAQ</dd>
+      <dt>CTE office hours</dt>
+      <dd>Center for Teaching Excellence: <a href="https://cte.tamu.edu/">cte.tamu.edu</a></dd>
+      <dt>Panopto support</dt>
+      <dd><a href="https://support.panopto.com/">support.panopto.com</a>: step-by-step articles</dd>
+    </dl>
+    <div class="footer" aria-hidden="true"><span>Beyond Play: Designing Interactive Videos</span><span>Help</span></div>
+  </section>
+
+  <!-- [22] References -->
+  <section class="slide" aria-labelledby="s22">
+    <h2 id="s22">References</h2>
+    <ol class="refs">
+      <li>Agarwal, P. K. (2019). Retrieval practice &amp; Bloom&rsquo;s taxonomy: Do students need fact knowledge before higher order learning? <em>Journal of Educational Psychology, 111</em>(2), 189&ndash;209. <a href="https://doi.org/10.1037/edu0000282">doi.org/10.1037/edu0000282</a></li>
+      <li>Anderson, L. W., &amp; Krathwohl, D. R. (Eds.). (2001). <em>A taxonomy for learning, teaching, and assessing: A revision of Bloom&rsquo;s taxonomy of educational objectives.</em> Longman.</li>
+      <li>Brame, C. J. (2016). Effective educational videos: Principles and guidelines for maximizing student learning from video content. <em>CBE&mdash;Life Sciences Education, 15</em>(4), es6. <a href="https://doi.org/10.1187/cbe.16-03-0125">doi.org/10.1187/cbe.16-03-0125</a></li>
+      <li>Guo, P. J., Kim, J., &amp; Rubin, R. (2014). How video production affects student engagement: An empirical study of MOOC videos. <em>Proceedings of the First ACM Conference on Learning @ Scale</em>, 41&ndash;50. <a href="https://doi.org/10.1145/2556325.2566239">doi.org/10.1145/2556325.2566239</a></li>
+      <li>Szpunar, K. K., Khan, N. Y., &amp; Schacter, D. L. (2013). Interpolated memory tests reduce mind wandering and improve learning of online lectures. <em>PNAS, 110</em>(16), 6313&ndash;6317. <a href="https://doi.org/10.1073/pnas.1221764110">doi.org/10.1073/pnas.1221764110</a></li>
+      <li>Texas A&amp;M LMS: Panopto. <a href="https://lms.tamu.edu/tools/lms-tools/panopto.html">lms.tamu.edu/tools/lms-tools/panopto.html</a></li>
+      <li>Panopto Support: How to Add a Quiz to a Video. <a href="https://support.panopto.com/s/article/How-to-Add-a-Quiz-to-a-Video">support.panopto.com</a></li>
+      <li>Panopto Support: How to Use a Panopto Video as a Canvas Assignment. <a href="https://support.panopto.com/s/article/How-to-Use-a-Panopto-Video-as-a-Canvas-Assignment">support.panopto.com</a></li>
+      <li>Panopto Support: How to Record with Panopto for Windows; Recording with Panopto for Mac. <a href="https://support.panopto.com/s/article/basic-recording-1">support.panopto.com</a></li>
+      <li>Panopto Support: Statistics at Site, Folder, and Session Level. <a href="https://support.panopto.com/s/article/Statistics-at-Site-Folder-Session-level">support.panopto.com</a></li>
+      <li>Panopto: Interactivity (quizzes; branching through Elai AI Video Studio). <a href="https://www.panopto.com/capabilities/interactivity/">panopto.com/capabilities/interactivity</a></li>
+    </ol>
+    <div class="footer" aria-hidden="true"><span>Beyond Play: Designing Interactive Videos</span><span>References</span></div>
+  </section>
+
+  <!-- [23] Thanks -->
+  <section class="slide slide--thanks" aria-labelledby="s23">
+    <h2 id="s23">Thank You</h2>
+    <p>Questions? Email <a href="mailto:eSAIL@tamu.edu">eSAIL@tamu.edu</a></p>
+  </section>
+
+</main>
+
+<nav class="controls" aria-label="Slide controls">
+  <button type="button" id="prev" aria-label="Previous slide">&larr;</button>
+  <span class="counter" id="counter" aria-hidden="true">1 / 1</span>
+  <button type="button" id="next" aria-label="Next slide">&rarr;</button>
+  <button type="button" id="handout" aria-pressed="false">Handout view</button>
+  <button type="button" id="glossary-open" aria-haspopup="dialog">Glossary</button>
+</nav>
+
+<!-- Glossary: opened with G or the Glossary button. Group terms under <h3>s. -->
+<dialog class="glossary" id="glossary" aria-labelledby="glossary-title">
+  <div class="glossary-head">
+    <h2 id="glossary-title">Glossary</h2>
+    <label for="glossary-filter">Find a term</label>
+    <input type="search" id="glossary-filter" autocomplete="off">
+    <button type="button" class="glossary-close" id="glossary-close">Close</button>
+  </div>
+  <div class="glossary-body" id="glossary-body">
+    <h3>Recording</h3>
+    <dl>
+      <div class="term"><dt>Panopto</dt>
+        <dd>Texas A&amp;M&rsquo;s video platform. It records, stores, edits, and shares course videos, and connects to Canvas through the Panopto tab.</dd></div>
+      <div class="term"><dt>Session</dt>
+        <dd>Panopto&rsquo;s name for one video (one recording and everything attached to it: quizzes, captions, contents, discussions).</dd></div>
+      <div class="term"><dt>Desktop recorder (Panopto for Windows / Mac)</dt>
+        <dd>The installed Panopto app. It records a microphone, webcam, screen, and PowerPoint at once, works offline, and uploads when you are done. Launch it from Canvas: Panopto tab &rarr; Create.</dd></div>
+      <div class="term"><dt>Panopto Capture</dt>
+        <dd>Panopto&rsquo;s web recorder. It runs in Chrome, Edge, or Firefox with nothing to install. A good choice when you can&rsquo;t install the desktop recorder.</dd></div>
+      <div class="term"><dt>Secondary Sources</dt>
+        <dd>The desktop recorder tab where you add a second screen, an extra camera, or a presentation alongside your main video.</dd></div>
+      <div class="term"><dt>Offline recording</dt>
+        <dd>A recording saved only on your computer. Choose Upload to Server to send it to Panopto. Don&rsquo;t delete the local file until the upload finishes.</dd></div>
+    </dl>
+    <h3>Quizzes</h3>
+    <dl>
+      <div class="term"><dt>Quiz</dt>
+        <dd>One or more questions placed at a point on the video timeline. The video pauses there until the viewer answers. Only viewers signed in to Panopto can take it.</dd></div>
+      <div class="term"><dt>Multiple Select</dt>
+        <dd>A question with more than one correct answer. The viewer must choose all the correct answers, and only those, to get credit. There is no partial credit.</dd></div>
+      <div class="term"><dt>Fill in the Blank</dt>
+        <dd>A question graded automatically against the exact words you list. It is not an open short-answer or essay question.</dd></div>
+      <div class="term"><dt>Retake</dt>
+        <dd>A quiz setting that lets viewers answer again. Panopto keeps only the most recent score.</dd></div>
+      <div class="term"><dt>Review</dt>
+        <dd>A quiz setting that shows viewers the correct answers and your explanations after they submit.</dd></div>
+      <div class="term"><dt>Block advancing (block skip-ahead)</dt>
+        <dd>A quiz setting that stops viewers from moving past the quiz until they answer it. Once they have completed it, they can move freely.</dd></div>
+      <div class="term"><dt>Recall question</dt>
+        <dd>A question that asks students to remember or explain what they just saw. Best placed during the video to keep them following along.</dd></div>
+      <div class="term"><dt>Applied case</dt>
+        <dd>A short, new scenario followed by a question that asks what to do or what went wrong. Best placed at the end to check comprehension and application.</dd></div>
+    </dl>
+    <h3>Canvas</h3>
+    <dl>
+      <div class="term"><dt>External Tool</dt>
+        <dd>A Canvas assignment submission type that opens another system, such as Panopto, inside the assignment. Use it to send quiz scores to the gradebook.</dd></div>
+      <div class="term"><dt>Grade based on quiz results</dt>
+        <dd>The Panopto option to pick when you create the External Tool assignment. Canvas then records the video&rsquo;s quiz score: correct answers &divide; total questions &times; assignment points.</dd></div>
+      <div class="term"><dt>Assignment link</dt>
+        <dd>The link students open from the Canvas assignment. Scores only reach the gradebook when students watch through this link.</dd></div>
+    </dl>
+    <h3>Engagement</h3>
+    <dl>
+      <div class="term"><dt>Stats</dt>
+        <dd>Panopto&rsquo;s viewing reports for a video or folder: views, minutes watched, and how much of the video each viewer completed.</dd></div>
+      <div class="term"><dt>Percent complete</dt>
+        <dd>How much of a video a viewer watched. Silence left at the start or end can lower it.</dd></div>
+      <div class="term"><dt>Quiz Results</dt>
+        <dd>A tab in the video&rsquo;s Settings showing scores per quiz and per viewer, with CSV downloads. If retakes are on, it uses the last attempt.</dd></div>
+      <div class="term"><dt>Contents</dt>
+        <dd>A list of timestamped chapter titles in the viewer that students can click to jump to a part of the video.</dd></div>
+      <div class="term"><dt>Discussions</dt>
+        <dd>Comments tied to a moment in the video. Creators can download, delete, or hide comments, or turn discussions off.</dd></div>
+      <div class="term"><dt>Hotspots and branching</dt>
+        <dd>Clickable areas on the video and paths that change with a viewer&rsquo;s choice. In Panopto these come from the paid Elai (AI Video Studio) add-on, not the standard editor.</dd></div>
+    </dl>
+    <h3>Learning design</h3>
+    <dl>
+      <div class="term"><dt>Retrieval practice</dt>
+        <dd>Pulling information from memory, for example by answering a question. It improves long-term learning more than rereading or rewatching.</dd></div>
+      <div class="term"><dt>Revised Bloom&rsquo;s taxonomy</dt>
+        <dd>A framework of thinking levels: remember, understand, apply, analyze, evaluate, create (Anderson &amp; Krathwohl, 2001).</dd></div>
+      <div class="term"><dt>Chunking</dt>
+        <dd>Breaking a long video into short segments, about six minutes each, with a clear point per segment.</dd></div>
+      <div class="term"><dt>FERPA</dt>
+        <dd>The federal law that protects student records. Don&rsquo;t show student names, faces, or scores when you share Stats or Quiz Results.</dd></div>
+    </dl>
+  </div>
+  <p class="visually-hidden" id="glossary-status" role="status" aria-live="polite"></p>
+</dialog>
+
+<!-- Announces each slide change to screen readers -->
+<div class="visually-hidden" id="status" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const counter = document.getElementById('counter');
+  const status = document.getElementById('status');
+  const handoutBtn = document.getElementById('handout');
+  let current = 0;
+
+  function titleOf(slide) {
+    const h = slide.querySelector('h1, h2');
+    return h ? h.textContent.trim() : '';
+  }
+
+  function show(n, moveFocus) {
+    current = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach((s, i) => { s.hidden = (i !== current); });
+    counter.textContent = (current + 1) + ' / ' + slides.length;
+    status.textContent = 'Slide ' + (current + 1) + ' of ' + slides.length + ': ' + titleOf(slides[current]);
+    history.replaceState(null, '', '#' + (current + 1));
+    if (moveFocus) {
+      const h = slides[current].querySelector('h1, h2');
+      if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); }
+    }
+  }
+
+  // Code blocks: split into numbered lines and highlight LaTeX
+  // (\commands, % comments, braces). Plain text stays readable without it.
+  function esc(t) { return t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+  function highlightLatex(line) {
+    let out = '', i = 0;
+    const re = /(\\%)|(%.*$)|(\\[A-Za-z@]+|\\.)|([{}\[\]])/g;
+    let m;
+    while ((m = re.exec(line))) {
+      out += esc(line.slice(i, m.index));
+      if (m[1]) out += esc(m[1]);
+      else if (m[2]) out += '<span class="tok-com">' + esc(m[2]) + '</span>';
+      else if (m[3]) out += '<span class="tok-cmd">' + esc(m[3]) + '</span>';
+      else out += '<span class="tok-brace">' + esc(m[4]) + '</span>';
+      i = re.lastIndex;
+    }
+    return out + esc(line.slice(i));
+  }
+  document.querySelectorAll('pre.code > code').forEach((code) => {
+    const latex = code.parentElement.classList.contains('lang-latex');
+    code.innerHTML = code.textContent.split('\n').map((l) =>
+      '<span class="ln">' + (latex ? highlightLatex(l) : esc(l)) + '\n</span>'
+    ).join('');
+  });
+
+  function setHandout(on) {
+    document.body.classList.toggle('handout', on);
+    handoutBtn.setAttribute('aria-pressed', String(on));
+    handoutBtn.textContent = on ? 'Slide view' : 'Handout view';
+    if (on) {
+      slides.forEach(s => { s.hidden = false; });
+      counter.textContent = 'All';
+      status.textContent = 'Handout view: all ' + slides.length + ' slides shown';
+      slides[current].scrollIntoView({ block: 'center' });
+    } else {
+      show(current, true);
+    }
+  }
+
+  // Handout view: a "Go to slide N" button on each tile, and click-to-present
+  function present(i) { setHandout(false); show(i, true); }
+  slides.forEach((s, i) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'tile-go';
+    b.textContent = 'Slide ' + (i + 1);
+    b.setAttribute('aria-label', 'Go to slide ' + (i + 1) + ': ' + titleOf(s));
+    b.addEventListener('click', (e) => { e.stopPropagation(); present(i); });
+    s.prepend(b);
+    s.addEventListener('click', (e) => {
+      if (!document.body.classList.contains('handout')) return;
+      if (e.target.closest('a')) return;   // let links inside a slide work
+      present(i);
+    });
+  });
+
+  // In handout view, Previous/Next return to slide view first
+  function step(d) {
+    if (document.body.classList.contains('handout')) { present(current + d); }
+    else { show(current + d, false); }
+  }
+  document.getElementById('prev').addEventListener('click', () => step(-1));
+  document.getElementById('next').addEventListener('click', () => step(1));
+  handoutBtn.addEventListener('click', () => setHandout(!document.body.classList.contains('handout')));
+
+  // Glossary dialog (G key or button). Native <dialog>: Esc closes it,
+  // focus stays inside while open, and returns to where it was on close.
+  const glossary = document.getElementById('glossary');
+  const gFilter = document.getElementById('glossary-filter');
+  const gStatus = document.getElementById('glossary-status');
+  function openGlossary() {
+    if (glossary.open) return;
+    glossary.showModal();
+    gFilter.focus();
+  }
+  document.getElementById('glossary-open').addEventListener('click', openGlossary);
+  document.getElementById('glossary-close').addEventListener('click', () => glossary.close());
+  glossary.addEventListener('click', (e) => { if (e.target === glossary) glossary.close(); });
+  // Esc always closes (in a search box, browsers would otherwise just clear the text)
+  glossary.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.preventDefault(); glossary.close(); } });
+  gFilter.addEventListener('input', () => {
+    const q = gFilter.value.trim().toLowerCase();
+    let shown = 0;
+    glossary.querySelectorAll('.term').forEach((t) => {
+      const hit = !q || t.textContent.toLowerCase().includes(q);
+      t.hidden = !hit; if (hit) shown++;
+    });
+    // Hide group headings with no matching terms
+    glossary.querySelectorAll('.glossary-body h3').forEach((h) => {
+      const dl = h.nextElementSibling;
+      h.hidden = dl && ![...dl.querySelectorAll('.term')].some((t) => !t.hidden);
+    });
+    gStatus.textContent = q ? shown + (shown === 1 ? ' term' : ' terms') + ' found' : '';
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.altKey || e.ctrlKey || e.metaKey) return;
+    if (glossary.open) return;                       // keys belong to the glossary while it is open
+    const onControl = e.target.closest('button, a, input, textarea, select');
+    // Inside a focused code panel, scrolling keys scroll the panel
+    if (e.target.closest('pre.code') &&
+        ['PageUp', 'PageDown', ' ', 'Home', 'End'].includes(e.key)) return;
+    if (e.key === 'g' || e.key === 'G') { openGlossary(); e.preventDefault(); return; }
+    if (e.key === 'h' || e.key === 'H') { setHandout(!document.body.classList.contains('handout')); return; }
+    if (document.body.classList.contains('handout')) return;
+    switch (e.key) {
+      case 'ArrowRight': case 'PageDown':
+        show(current + 1, true); e.preventDefault(); break;
+      case ' ':
+        if (onControl) return;
+        show(current + 1, true); e.preventDefault(); break;
+      case 'ArrowLeft': case 'PageUp':
+        show(current - 1, true); e.preventDefault(); break;
+      case 'Home': show(0, true); e.preventDefault(); break;
+      case 'End': show(slides.length - 1, true); e.preventDefault(); break;
+    }
+  });
+
+  // Links to a slide number (e.g. <a href="#5"> on the agenda) jump to that slide
+  window.addEventListener('hashchange', () => {
+    const n = parseInt(location.hash.slice(1), 10);
+    if (Number.isNaN(n) || n - 1 === current) return;
+    if (document.body.classList.contains('handout')) present(n - 1); else show(n - 1, true);
+  });
+
+  // Start on the slide in the URL (e.g. index.html#5), or the first slide
+  const start = parseInt(location.hash.slice(1), 10);
+  show(Number.isNaN(start) ? 0 : start - 1, false);
+})();
+</script>
+</body>
+</html>
+
