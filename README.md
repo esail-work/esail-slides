@@ -56,6 +56,29 @@ index.html                 landing page listing every presentation
 2. Put the deck's `index.html` in it, with its images in an `images/` subfolder.
 3. Add the deck to the table above and to the root `index.html` landing page.
 
+## Presenter mode and presenter-only slides
+
+Every deck shares the same navigation script. Besides the arrow keys, **G** (glossary) and **H** (handout), it has a presenter mode for slides that should only appear when you present live, such as a Mentimeter poll.
+
+**Marking a slide.** Add `data-presenter-only="label"` to the slide's `<section>`. The label becomes the slide's address (`#label`).
+
+```html
+<section class="slide" data-presenter-only="0">          <!-- before the title: #0 -->
+<section class="slide" data-presenter-only="feedback">   <!-- reached with F: #feedback -->
+```
+
+Presenter-only slides are left out of the public deck, its handout and print. Regular slides are numbered 1 to N in both modes, so links like `#5` and the counter never shift. Put the slide wherever it belongs in the HTML; there is nothing to renumber.
+
+**Keys while presenting**
+
+| Key | What it does |
+| --- | --- |
+| **P** | Start presenting: adds presenter-only slides, goes full screen, jumps to `#0` (or the title). If you left full screen, P goes back in. Pressed in full screen, P ends presenter mode. |
+| **F** | Jump to the slide labelled `feedback` (presenter mode only). |
+| **R** | Restart: back to the first slide (`#0` in presenter mode, `#1` otherwise). |
+
+Opening a presenter-only address (for example `.../beyond-play/#0`) also turns presenter mode on. It lasts for that browser tab, including refreshes; a new tab starts in the public view. In presenter mode the handout shows every slide, with presenter-only ones tagged.
+
 ## Hosting / teardown
 
 The site is served at [slides.esail.work](https://slides.esail.work/) via GitHub Pages, with a Cloudflare CNAME (`slides` → `esail-work.github.io`). If this repository or its Pages site is ever deleted or renamed, the `slides` CNAME in Cloudflare must be removed at the same time. The publishing bot handles DNS.

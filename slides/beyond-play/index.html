@@ -663,6 +663,11 @@
   }
   body.handout .tile-go:focus-visible { outline: 3px solid #ffffff; }
 
+  /* Presenter-only slides (data-presenter-only): left out of the public deck,
+     its handout and print; tagged in the presenter's handout */
+  .slide.slide--out { display: none !important; }
+  body.handout .slide[data-presenter-only] .tile-go { background: var(--maroon, #500000); }
+
   /* ---------- Print: one slide per page ---------- */
   @media print {
     @page { size: landscape; margin: 0; }
@@ -810,7 +815,7 @@
 <main class="deck" id="deck">
 
   <!-- [Menti] Opening poll -->
-  <section class="slide slide--menti" data-presenter-only aria-labelledby="s00">
+  <section class="slide slide--menti" data-presenter-only="0" aria-labelledby="s00">
     <div class="menti-wrap">
       <div class="menti-frame">
         <iframe src="https://www.mentimeter.com/app/presentation/bl79duc1keuxctsaapgroi5ag91ku7m1/embed" title="Live Mentimeter results: student concerns word cloud" loading="lazy" tabindex="-1" scrolling="no" allow="fullscreen"></iframe>
@@ -853,9 +858,6 @@
       <li><a href="#21">Live demo</a></li>
       <li><a href="#22">Checklist and help</a></li>
     </ol>
-    <div class="info-banner" role="note">
-      <span class="info-icon" aria-hidden="true">i</span>
-    </div>
     <div class="footer" aria-hidden="true"><span>Beyond Play: Designing Interactive Videos</span><span>Agenda</span></div>
   </section>
 
@@ -1442,7 +1444,7 @@
   </section>
 
   <!-- [Menti] Feedback -->
-  <section class="slide slide--menti" data-presenter-only aria-labelledby="s21b">
+  <section class="slide slide--menti" data-presenter-only="feedback" aria-labelledby="s21b">
     <div class="menti-wrap">
       <div class="menti-frame">
         <iframe src="https://www.mentimeter.com/app/presentation/bla5gpf8wvd9vok87ifuufasnqdmxd3i/embed" title="Live Mentimeter results: session feedback" loading="lazy" tabindex="-1" scrolling="no" allow="fullscreen"></iframe>
@@ -1581,17 +1583,41 @@
 
 <script>
 (function () {
-  // Presenter mode: opening the deck at #0 includes the live-poll slides
-  // (data-presenter-only) for this tab, with the opening poll as #0 and the
-  // title as #1. Any other link shows the deck without them.
-  let presenter = location.hash === '#0';
-  try {
-    if (presenter) sessionStorage.setItem('deckPresenter', '1');
-    else presenter = sessionStorage.getItem('deckPresenter') === '1';
-  } catch (e) { /* storage unavailable: presenter mode only from #0 */ }
-  if (!presenter) document.querySelectorAll('.slide[data-presenter-only]').forEach((s) => s.remove());
-  const base = presenter ? 0 : 1;   // the number the first slide gets in the URL
-  const slides = Array.from(document.querySelectorAll('.slide'));
+  // ---------- Presenter-only slides ----------
+  // Mark a slide <section class="slide" data-presenter-only="label"> to keep it
+  // out of the public deck, its handout and print. Its address is #label
+  // (use "0" for a slide before the title, e.g. an opening poll). Regular
+  // slides are numbered 1..N in both modes, so links and the counter never shift.
+  // Presenter mode adds those slides back for this browser tab:
+  //   P            start presenting: full screen, jump to #0 (or the title)
+  //   P again      back to full screen if you left it; if already full screen, end presenter mode
+  //   F            jump to the slide labelled "feedback"
+  //   R            restart: back to the first slide (#0 in presenter mode, #1 otherwise)
+  //   #label       opening any presenter-only address also turns it on
+  const allSlides = Array.from(document.querySelectorAll('.slide'));
+  const isExtra = (s) => s.hasAttribute('data-presenter-only');
+  let count = 0;
+  allSlides.forEach((s) => { s.dataset.label = isExtra(s) ? (s.dataset.presenterOnly || 'extra') : String(++count); });
+  const total = count;                       // regular slides only
+  const extraLabels = allSlides.filter(isExtra).map((s) => s.dataset.label);
+  const wantsPresenter = (h) => h === '0' || extraLabels.includes(h);
+  let presenter = wantsPresenter(location.hash.slice(1));
+  try { if (!presenter) presenter = sessionStorage.getItem('deckPresenter') === '1'; } catch (e) {}
+  let slides = [];                           // the slides in the current mode, in order
+  function setPresenter(on) {
+    presenter = on;
+    try { if (on) sessionStorage.setItem('deckPresenter', '1'); else sessionStorage.removeItem('deckPresenter'); } catch (e) {}
+    document.body.classList.toggle('presenter', on);
+    allSlides.forEach((s) => s.classList.toggle('slide--out', !on && isExtra(s)));
+    slides = allSlides.filter((s) => on || !isExtra(s));
+  }
+  setPresenter(presenter);
+  const indexOfLabel = (l) => slides.findIndex((s) => s.dataset.label === l);
+  function labelText(s) {
+    const l = s.dataset.label;
+    return isExtra(s) && l !== '0' ? l.charAt(0).toUpperCase() + l.slice(1) : l;
+  }
+
   const counter = document.getElementById('counter');
   const status = document.getElementById('status');
   const handoutBtn = document.getElementById('handout');
@@ -1604,13 +1630,41 @@
 
   function show(n, moveFocus) {
     current = Math.max(0, Math.min(slides.length - 1, n));
-    slides.forEach((s, i) => { s.hidden = (i !== current); });
-    counter.textContent = (current + 1) + ' / ' + slides.length;
-    status.textContent = 'Slide ' + (current + 1) + ' of ' + slides.length + ': ' + titleOf(slides[current]);
-    history.replaceState(null, '', '#' + (current + base));
+    const cur = slides[current];
+    allSlides.forEach((s) => { s.hidden = (s !== cur); });
+    const numbered = !isExtra(cur) || cur.dataset.label === '0';
+    counter.textContent = numbered ? cur.dataset.label + ' / ' + total : labelText(cur);
+    status.textContent = (isExtra(cur) ? 'Presenter-only slide: ' : 'Slide ' + cur.dataset.label + ' of ' + total + ': ') + titleOf(cur);
+    history.replaceState(null, '', '#' + cur.dataset.label);
     if (moveFocus) {
-      const h = slides[current].querySelector('h1, h2');
+      const h = cur.querySelector('h1, h2');
       if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); }
+    }
+  }
+
+  // Start or end presenter mode (P key)
+  function goFullscreen() {
+    try { const r = document.documentElement.requestFullscreen && document.documentElement.requestFullscreen(); if (r) r.catch(() => {}); } catch (e) {}
+  }
+  function togglePresenting() {
+    const handout = document.body.classList.contains('handout');
+    if (!presenter) {
+      setPresenter(true);
+      if (handout) setHandout(false);
+      const i = indexOfLabel('0');
+      show(i >= 0 ? i : indexOfLabel('1'), true);
+      goFullscreen();
+    } else if (!document.fullscreenElement) {
+      goFullscreen();
+    } else {
+      // Leave on the same slide, or the next regular one
+      let k = allSlides.indexOf(slides[current]);
+      while (k < allSlides.length - 1 && isExtra(allSlides[k])) k++;
+      while (k > 0 && isExtra(allSlides[k])) k--;
+      const keep = allSlides[k];
+      setPresenter(false);
+      try { document.exitFullscreen(); } catch (e) {}
+      if (handout) setHandout(true); else show(slides.indexOf(keep), true);
     }
   }
 
@@ -1654,18 +1708,18 @@
 
   // Handout view: a "Go to slide N" button on each tile, and click-to-present
   function present(i) { setHandout(false); show(i, true); }
-  slides.forEach((s, i) => {
+  allSlides.forEach((s) => {
     const b = document.createElement('button');
     b.type = 'button';
     b.className = 'tile-go';
-    b.textContent = 'Slide ' + (i + 1);
-    b.setAttribute('aria-label', 'Go to slide ' + (i + 1) + ': ' + titleOf(s));
-    b.addEventListener('click', (e) => { e.stopPropagation(); present(i); });
+    b.textContent = isExtra(s) ? 'Presenter only: ' + labelText(s) : 'Slide ' + s.dataset.label;
+    b.setAttribute('aria-label', 'Go to ' + (isExtra(s) ? 'presenter-only slide ' + labelText(s) : 'slide ' + s.dataset.label) + ': ' + titleOf(s));
+    b.addEventListener('click', (e) => { e.stopPropagation(); present(slides.indexOf(s)); });
     s.prepend(b);
     s.addEventListener('click', (e) => {
       if (!document.body.classList.contains('handout')) return;
       if (e.target.closest('a')) return;   // let links inside a slide work
-      present(i);
+      present(slides.indexOf(s));
     });
   });
 
@@ -1717,6 +1771,8 @@
         ['PageUp', 'PageDown', ' ', 'Home', 'End'].includes(e.key)) return;
     if (e.key === 'g' || e.key === 'G') { openGlossary(); e.preventDefault(); return; }
     if (e.key === 'h' || e.key === 'H') { setHandout(!document.body.classList.contains('handout')); return; }
+    if (e.key === 'p' || e.key === 'P') { togglePresenting(); e.preventDefault(); return; }
+    if (e.key === 'r' || e.key === 'R') { present(0); e.preventDefault(); return; }   // restart: first slide (#0 in presenter mode)
     if (document.body.classList.contains('handout')) return;
     switch (e.key) {
       case 'ArrowRight': case 'PageDown':
@@ -1728,24 +1784,28 @@
         show(current - 1, true); e.preventDefault(); break;
       case 'Home': show(0, true); e.preventDefault(); break;
       case 'End': show(slides.length - 1, true); e.preventDefault(); break;
+      case 'f': case 'F': {
+        const i = presenter ? indexOfLabel('feedback') : -1;
+        if (i >= 0) { show(i, true); e.preventDefault(); }
+        break;
+      }
     }
   });
 
   // Links to a slide number (e.g. <a href="#5"> on the agenda) jump to that slide
   window.addEventListener('hashchange', () => {
-    // Typing #0 into an open tab switches it to presenter mode
-    if (!presenter && location.hash === '#0') {
-      try { sessionStorage.setItem('deckPresenter', '1'); } catch (e) {}
-      location.reload(); return;
-    }
-    const n = parseInt(location.hash.slice(1), 10);
-    if (Number.isNaN(n) || n - base === current) return;
-    if (document.body.classList.contains('handout')) present(n - base); else show(n - base, true);
+    const h = location.hash.slice(1);
+    if (!presenter && wantsPresenter(h)) setPresenter(true);   // e.g. typing #0 into an open tab
+    let i = indexOfLabel(h);
+    if (i < 0 && h === '0') i = indexOfLabel('1');               // no #0 slide: start at the title
+    if (i < 0 || i === current) return;
+    if (document.body.classList.contains('handout')) present(i); else show(i, true);
   });
 
   // Start on the slide in the URL (e.g. index.html#5), or the first slide
-  const start = parseInt(location.hash.slice(1), 10);
-  show(Number.isNaN(start) ? 0 : start - base, false);
+  const h0 = location.hash.slice(1);
+  const i0 = indexOfLabel(h0);
+  show(i0 >= 0 ? i0 : (h0 === '0' ? Math.max(0, indexOfLabel('1')) : 0), false);
 })();
 </script>
 </body>
