@@ -110,13 +110,12 @@
 
 
   /* ---------- Mentimeter poll slides ---------- */
-  .menti-question { font-size: 1em; margin: 0.1em 0 0.5em; max-width: 46em; }
-  .menti-wrap { flex: 1; min-height: 0; margin-bottom: 1.1em; display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); gap: 4%; align-items: stretch; }
+  .menti-wrap { flex: 1; min-height: 0; margin: 0.2em 0 0.7em; display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); gap: 2.5%; align-items: stretch; }
   .menti-frame { position: relative; height: 100%; aspect-ratio: 16 / 9; max-width: 100%; justify-self: start; align-self: start; border: 0.08em solid var(--gray-200); border-radius: 0.3em; overflow: hidden; background: var(--white); }
   /* Display only: votes come from phones. No pointer or focus inside, so the
      arrow keys keep moving the deck. */
   .menti-frame iframe { position: absolute; top: -3%; left: -2px; width: calc(100% + 4px); height: 106%; border: 0; pointer-events: none; }  /* taller than the box so Menti fills the width; top and bottom edges are cropped */
-  .menti-join { min-height: 0; overflow: hidden; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; font-size: 0.75em; }
+  .menti-join { min-height: 0; overflow: hidden; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; font-size: 0.62em; }
   .menti-join p { margin: 0.3em 0; }
   .menti-join-head { font-weight: 700; color: var(--heading); font-size: 1.1em; }
   .menti-join a { font-size: 0.9em; overflow-wrap: anywhere; }
@@ -806,7 +805,6 @@
   <!-- [Menti] Opening poll -->
   <section class="slide slide--menti" data-presenter-only aria-labelledby="s00">
     <h2 id="s00">Before We Start</h2>
-    <p class="menti-question">What concerns do you think people have when taking online courses compared to regular face-to-face classes? What&rsquo;s often missing?</p>
     <div class="menti-wrap">
       <div class="menti-frame">
         <iframe src="https://www.mentimeter.com/app/presentation/bl79duc1keuxctsaapgroi5ag91ku7m1/embed" title="Live Mentimeter results: student concerns word cloud" loading="lazy" tabindex="-1" scrolling="no" allow="fullscreen"></iframe>
@@ -1447,7 +1445,6 @@
   <!-- [Menti] Feedback -->
   <section class="slide slide--menti" data-presenter-only aria-labelledby="s21b">
     <h2 id="s21b">Your Feedback</h2>
-    <p class="menti-question">What did you like? What was missing that you would have liked to see?</p>
     <div class="menti-wrap">
       <div class="menti-frame">
         <iframe src="https://www.mentimeter.com/app/presentation/bla5gpf8wvd9vok87ifuufasnqdmxd3i/embed" title="Live Mentimeter results: session feedback" loading="lazy" tabindex="-1" scrolling="no" allow="fullscreen"></iframe>
