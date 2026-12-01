@@ -395,6 +395,12 @@
     font: italic 700 1em/1 Georgia, "Times New Roman", serif;
   }
 
+  /* Warning variant: <div class="info-banner info-banner--warn" role="note"><span class="info-icon" aria-hidden="true">!</span><p>...</p></div> */
+  .info-banner--warn { background: color-mix(in srgb, var(--maroon) 8%, #ffffff); border-left-color: var(--maroon); }
+  .info-banner--warn .info-icon { background: var(--maroon); font: 700 1em/1 var(--font, inherit); }
+  .info-banner + .info-banner { margin-top: 0; }
+  .info-banner:has(+ .info-banner) { margin-bottom: 0.5em; }
+
   /* ---------- Background color options (brand palette) ----------
      Add one class to a <section class="slide ...">. Text color is set to a
      pairing that passes WCAG AA contrast. */
@@ -1059,9 +1065,9 @@
         <tr><th scope="row">Fill in the Blank</th><td>Exact words, graded automatically</td><td>A key term or value. Not for open answers</td></tr>
       </tbody>
     </table>
-    <div class="info-banner" role="note">
-      <span class="info-icon" aria-hidden="true">i</span>
-      <p>Only viewers <strong>signed in</strong> to Panopto can take a quiz. There is no essay or short-answer type.</p>
+    <div class="info-banner info-banner--warn" role="note">
+      <span class="info-icon" aria-hidden="true">!</span>
+      <p><strong>Text only:</strong> no equations (LaTeX, MathML), images, or short-answer type. For math, type symbols (x², √, π) or ask for a number. Only viewers <strong>signed in</strong> to Panopto can take a quiz.</p>
     </div>
     <div class="footer" aria-hidden="true"><span>Beyond Play: Designing Interactive Videos</span><span>Quizzes</span></div>
   </section>
@@ -1141,12 +1147,12 @@
     <div class="strategy-grid">
       <div class="s"><h3>Framing or hook questions</h3><p>Spark interest or tie the previous topic to the new one</p><p class="tool">Quiz at 0:00</p></div>
       <div class="s"><h3>Prediction</h3><p>&ldquo;What happens next?&rdquo; before the reveal</p><p class="tool">Multiple Choice quiz</p></div>
-      <div class="s"><h3>Incremental problem-solving</h3><p>Answer each step of a worked example, then see the solution</p><p class="tool">Quiz per step + review</p></div>
+      <div class="s"><h3>Problem-solving</h3><p>Solve the whole problem or one step at a time, submit, then watch the worked solution</p><p class="tool">Quiz, then solution</p></div>
       <div class="s"><h3>Topic connection</h3><p>Revisit earlier material (retrieval practice) at natural breaks</p><p class="tool">Quizzes at breaks</p></div>
-      <div class="s"><h3>Assign tasks</h3><p>A short exercise or problem to solve after guided practice</p><p class="tool">Quiz prompt + Notes</p></div>
-      <div class="s"><h3>Role play or scenario</h3><p>The expert walks through a complex case; students work out the result</p><p class="tool">Quiz before the reveal</p></div>
+      <div class="s"><h3>Assign tasks</h3><p>Solve a problem from the book, a website, or a PDF, then submit the answer</p><p class="tool">Fill in the Blank</p></div>
+      <div class="s"><h3>Role play</h3><p>The expert walks through a complex case; students work out the result</p><p class="tool">Quiz before the reveal</p></div>
       <div class="s"><h3>Annotate</h3><p>Explore a related topic in other resources and record findings</p><p class="tool">Discussion post</p></div>
-      <div class="s"><h3>Reflection</h3><p>Prompt thoughtful processing at key moments</p><p class="tool">Discussion prompt</p></div>
+      <div class="s"><h3>Multi-factor scenario</h3><p>Weigh several factors in a new case to decide (analyze, then apply)</p><p class="tool">Multiple Choice</p></div>
     </div>
     <p class="slide-note">Adapted from eSAIL&rsquo;s July 2026 &ldquo;Beyond Play&rdquo; workshop, mapped to Panopto tools.</p>
     <div class="footer" aria-hidden="true"><span>Beyond Play: Designing Interactive Videos</span><span>Strategies</span></div>
