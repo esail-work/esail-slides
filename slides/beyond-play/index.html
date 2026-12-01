@@ -804,7 +804,7 @@
 <main class="deck" id="deck">
 
   <!-- [Menti] Opening poll -->
-  <section class="slide slide--menti" aria-labelledby="s00">
+  <section class="slide slide--menti" data-presenter-only aria-labelledby="s00">
     <h2 id="s00">Before We Start</h2>
     <p class="menti-question">What concerns do you think people have when taking online courses compared to regular face-to-face classes? What&rsquo;s often missing?</p>
     <div class="menti-wrap">
@@ -839,14 +839,14 @@
   <section class="slide slide--agenda" aria-labelledby="s02">
     <h2 id="s02">Today&rsquo;s Plan</h2>
     <ol>
-      <li><a href="#4">Why go beyond play</a></li>
-      <li><a href="#6">Plan and record: the desktop recorder</a></li>
-      <li><a href="#10">Build the quiz: types and settings</a></li>
-      <li><a href="#15">Design questions that do more than recall</a></li>
-      <li><a href="#16">Eight ways to use a pause</a></li>
-      <li><a href="#18">Grade and track: Canvas and Stats</a></li>
-      <li><a href="#22">Live demo</a></li>
-      <li><a href="#23">Checklist and help</a></li>
+      <li><a href="#3">Why go beyond play</a></li>
+      <li><a href="#5">Plan and record: the desktop recorder</a></li>
+      <li><a href="#9">Build the quiz: types and settings</a></li>
+      <li><a href="#14">Design questions that do more than recall</a></li>
+      <li><a href="#15">Eight ways to use a pause</a></li>
+      <li><a href="#17">Grade and track: Canvas and Stats</a></li>
+      <li><a href="#21">Live demo</a></li>
+      <li><a href="#22">Checklist and help</a></li>
     </ol>
     <div class="info-banner" role="note">
       <span class="info-icon" aria-hidden="true">i</span>
@@ -1445,7 +1445,7 @@
   </section>
 
   <!-- [Menti] Feedback -->
-  <section class="slide slide--menti" aria-labelledby="s21b">
+  <section class="slide slide--menti" data-presenter-only aria-labelledby="s21b">
     <h2 id="s21b">Your Feedback</h2>
     <p class="menti-question">What did you like? What was missing that you would have liked to see?</p>
     <div class="menti-wrap">
@@ -1587,6 +1587,16 @@
 
 <script>
 (function () {
+  // Presenter mode: opening the deck at #0 includes the live-poll slides
+  // (data-presenter-only) for this tab, with the opening poll as #0 and the
+  // title as #1. Any other link shows the deck without them.
+  let presenter = location.hash === '#0';
+  try {
+    if (presenter) sessionStorage.setItem('deckPresenter', '1');
+    else presenter = sessionStorage.getItem('deckPresenter') === '1';
+  } catch (e) { /* storage unavailable: presenter mode only from #0 */ }
+  if (!presenter) document.querySelectorAll('.slide[data-presenter-only]').forEach((s) => s.remove());
+  const base = presenter ? 0 : 1;   // the number the first slide gets in the URL
   const slides = Array.from(document.querySelectorAll('.slide'));
   const counter = document.getElementById('counter');
   const status = document.getElementById('status');
@@ -1603,7 +1613,7 @@
     slides.forEach((s, i) => { s.hidden = (i !== current); });
     counter.textContent = (current + 1) + ' / ' + slides.length;
     status.textContent = 'Slide ' + (current + 1) + ' of ' + slides.length + ': ' + titleOf(slides[current]);
-    history.replaceState(null, '', '#' + (current + 1));
+    history.replaceState(null, '', '#' + (current + base));
     if (moveFocus) {
       const h = slides[current].querySelector('h1, h2');
       if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); }
@@ -1730,13 +1740,13 @@
   // Links to a slide number (e.g. <a href="#5"> on the agenda) jump to that slide
   window.addEventListener('hashchange', () => {
     const n = parseInt(location.hash.slice(1), 10);
-    if (Number.isNaN(n) || n - 1 === current) return;
-    if (document.body.classList.contains('handout')) present(n - 1); else show(n - 1, true);
+    if (Number.isNaN(n) || n - base === current) return;
+    if (document.body.classList.contains('handout')) present(n - base); else show(n - base, true);
   });
 
   // Start on the slide in the URL (e.g. index.html#5), or the first slide
   const start = parseInt(location.hash.slice(1), 10);
-  show(Number.isNaN(start) ? 0 : start - 1, false);
+  show(Number.isNaN(start) ? 0 : start - base, false);
 })();
 </script>
 </body>
