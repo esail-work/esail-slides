@@ -9,11 +9,16 @@ A collection of talks from Engineering Studio, with the templates, examples and 
 | Presentation | Topic | Folder |
 | --- | --- | --- |
 | [Accessible Media: Beyond the Checker](slides/accessible-media-overview/) | Accessibility | `slides/accessible-media-overview/` |
+| [Beyond Play: Designing Interactive Videos](slides/beyond-play/) | Interactive video | `slides/beyond-play/` |
 | [Agentic AI](slides/agentic-ai/) *(draft)* | AI | `slides/agentic-ai/` |
 
 ### Accessible Media: Beyond the Checker
 
 Why a document can pass an accessibility checker and still fail students. Open it in any browser; press **H** for the handout view (all slides on one page, printable) and **G** for the glossary.
+
+### Beyond Play: Designing Interactive Videos
+
+Turn prerecorded course videos into active learning with Panopto quizzes, and send the quiz scores to Canvas. Open it in any browser; press **H** for the handout view and **G** for the glossary.
 
 ### Agentic AI
 
