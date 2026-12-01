@@ -1,0 +1,37 @@
+/* esail theme: colors, fonts and the roles the layouts use.
+   Every deck loads this first. To restyle all decks, change the roles here;
+   to restyle one deck, override a variable in that deck's <style>:
+     :root { --accent: #0b5394; }
+   Make a new theme by copying this file (e.g. themes/dark.css) and pointing a
+   deck's <link> at it. Keep text contrast at 4.5:1 or more. */
+:root {
+  /* Color palette.
+     Primary: maroon and white. Secondary: neutrals and dark tones
+     for background floods, hierarchy and grounding. Accents: sparingly.
+     Text pairings (contrast with white / with #202020):
+       maroon 15.7 / -     dark maroon 17.6 / -   light maroon 9.6 / -
+       #202020 16.3 / -    #3E3E3E 10.7 / -       #707070 5.0 / -  (white text: large or bold only)
+       #D1D1D1  -  / 10.7  sand #D6D3C4  -  / 10.8 */
+  --maroon: #500000;        /* maroon (primary) */
+  --white: #ffffff;         /* primary */
+  --gray-900: #202020;      /* secondary */
+  --gray-700: #3e3e3e;      /* secondary */
+  --gray-500: #707070;      /* secondary */
+  --gray-200: #d1d1d1;      /* secondary */
+  --sand: #d6d3c4;          /* secondary */
+  --maroon-dark: #3c0000;   /* accent, use sparingly */
+  --maroon-light: #732f2f;  /* accent, use sparingly */
+
+  /* Roles used by the layouts (change these to restyle the deck) */
+  --accent: var(--maroon);
+  --accent-dark: var(--maroon-dark);
+  --heading: var(--maroon-light);   /* slide titles: Light Maroon, 9.6:1 on white */
+  --accent-soft: color-mix(in srgb, var(--sand) 45%, #ffffff);  /* light tint for highlights */
+  --ink: var(--gray-900);   /* body text */
+  --muted: var(--gray-700); /* secondary text (10.7:1 on white) */
+  --paper: var(--white);    /* slide background */
+  --stage: var(--gray-900); /* area around the slide */
+  --focus: #1a5fb4;              /* keyboard focus outline: blue on purpose, so it
+                                    stays visible on maroon, gray and white */
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}

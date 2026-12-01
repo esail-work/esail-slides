@@ -42,23 +42,54 @@ The HTML slide decks are plain HTML and need no build step. Open a deck's `index
 ## Repository layout
 
 ```
+player/                    the shared slide player, used by every deck
+  player.js                navigation, presenter mode, handout, glossary
+  player.css               slide frame, layouts, controls, handout and print styles
+  themes/
+    esail.css              colors, fonts and the roles the layouts use
 slides/                    one folder per presentation
   accessible-media-overview/
-    index.html             the slide deck
+    index.html             the slides, plus that deck's own overrides
     images/                images used by the deck
 templates-and-examples/    reusable templates and worked examples
 index.html                 landing page listing every presentation
+roadmap.md                 where the player is headed
 ```
+
+## The slide player
+
+Every deck loads the same three shared files, so a change to the colors, a layout or a feature reaches all decks at once:
+
+```html
+<link rel="stylesheet" href="../../player/themes/esail.css">   <!-- 1. theme -->
+<link rel="stylesheet" href="../../player/player.css">         <!-- 2. shared styles -->
+<style> /* 3. this deck only */ </style>
+...slides...
+<script src="../../player/player.js"></script>
+```
+
+Styles are layered, and each layer overrides the ones before it:
+
+| Layer | Where | Use it for |
+| --- | --- | --- |
+| Theme | `player/themes/esail.css` | Colors, fonts and roles for every deck |
+| Player | `player/player.css`, `player/player.js` | Layouts and controls for every deck |
+| Deck | the `<style>` block in a deck's `index.html` | Tweaks for that deck only, for example `:root { --accent: #0b5394; }` |
+| Slide | a class or `style` on one slide | One-off tweaks |
+
+Because decks load the player from `../../player/`, open them from the repository folder or the published site. A lone copy of a deck's `index.html` won't have its styles or controls.
+
+Changes to the player affect every deck, including one you're about to present. Make them on a branch and check each deck before merging.
 
 ## Adding a presentation
 
 1. Create a folder under `slides/` with a short, lowercase, hyphenated name (for example `slides/agentic-ai/`).
-2. Put the deck's `index.html` in it, with its images in an `images/` subfolder.
+2. Copy an existing deck's `index.html` into it, keeping the player `<link>` and `<script>` lines. Replace the slides and clear the deck's `<style>` block. Put images in an `images/` subfolder.
 3. Add the deck to the table above and to the root `index.html` landing page.
 
 ## Presenter mode and presenter-only slides
 
-Every deck shares the same navigation script. Besides the arrow keys, **G** (glossary) and **H** (handout), it has a presenter mode for slides that should only appear when you present live, such as a Mentimeter poll.
+The player (`player/player.js`) handles navigation for every deck. Besides the arrow keys, **G** (glossary) and **H** (handout), it has a presenter mode for slides that should only appear when you present live, such as a Mentimeter poll.
 
 **Marking a slide.** Add `data-presenter-only="label"` to the slide's `<section>`. The label becomes the slide's address (`#label`).
 
