@@ -1736,6 +1736,11 @@
 
   // Links to a slide number (e.g. <a href="#5"> on the agenda) jump to that slide
   window.addEventListener('hashchange', () => {
+    // Typing #0 into an open tab switches it to presenter mode
+    if (!presenter && location.hash === '#0') {
+      try { sessionStorage.setItem('deckPresenter', '1'); } catch (e) {}
+      location.reload(); return;
+    }
     const n = parseInt(location.hash.slice(1), 10);
     if (Number.isNaN(n) || n - base === current) return;
     if (document.body.classList.contains('handout')) present(n - base); else show(n - base, true);
