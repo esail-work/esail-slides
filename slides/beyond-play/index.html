@@ -775,6 +775,12 @@
   }
   .strategy-grid h3 { margin: 0 0 0.25em; font-size: 0.72em; color: var(--accent); line-height: 1.2; }
   .strategy-grid p { margin: 0 0 0.3em; font-size: 0.56em; line-height: 1.3; }
+  .strategy-grid--six { grid-template-columns: repeat(3, 1fr); }
+  .strategy-grid--six h3 { font-size: 0.8em; }
+  .strategy-grid--six p { font-size: 0.58em; }
+  .strategy-grid .s-icon { width: 1.1em; height: 1.1em; color: var(--accent); flex: none; }
+  .strategy-grid--six .s-head { display: flex; align-items: center; gap: 0.35em; margin: 0 0 0.25em; }
+  .strategy-grid--six .s-head h3 { margin: 0; }
   .strategy-grid .tool { margin-top: auto; font-size: 0.54em; font-weight: 700; color: var(--gray-900); background: var(--accent-soft); padding: 0.25em 0.45em; border-radius: 0.2em; margin-bottom: 0; }
 
   /* Checklist markers */
@@ -842,7 +848,7 @@
       <li><a href="#5">Plan and record: the desktop recorder</a></li>
       <li><a href="#9">Build the quiz: types and settings</a></li>
       <li><a href="#14">Design questions that do more than recall</a></li>
-      <li><a href="#15">Eight ways to use a pause</a></li>
+      <li><a href="#15">Six ways to use a quiz question</a></li>
       <li><a href="#17">Grade and track: Canvas and Stats</a></li>
       <li><a href="#21">Live demo</a></li>
       <li><a href="#22">Checklist and help</a></li>
@@ -1181,18 +1187,16 @@
     <div class="footer" aria-hidden="true"><span>Beyond Play: Designing Interactive Videos</span><span>Question design</span></div>
   </section>
 
-  <!-- [13] Eight strategies -->
+  <!-- [13] Six strategies -->
   <section class="slide" aria-labelledby="s13">
-    <h2 id="s13">Eight Ways to Use a Pause</h2>
-    <div class="strategy-grid">
-      <div class="s"><h3>Framing or hook questions</h3><p>Spark interest or tie the previous topic to the new one</p><p class="tool">Quiz at 0:00</p></div>
-      <div class="s"><h3>Prediction</h3><p>&ldquo;What happens next?&rdquo; before the reveal</p><p class="tool">Multiple Choice quiz</p></div>
-      <div class="s"><h3>Problem-solving</h3><p>Solve the whole problem or one step at a time, submit, then watch the worked solution</p><p class="tool">Quiz, then solution</p></div>
-      <div class="s"><h3>Topic connection</h3><p>Revisit earlier material (retrieval practice) at natural breaks</p><p class="tool">Quizzes at breaks</p></div>
-      <div class="s"><h3>Assign tasks</h3><p>Solve a problem from the book, a website, or a PDF, then submit the answer</p><p class="tool">Fill in the Blank</p></div>
-      <div class="s"><h3>Role play</h3><p>The expert walks through a complex case; students work out the result</p><p class="tool">Quiz before the reveal</p></div>
-      <div class="s"><h3>Annotate</h3><p>Explore a related topic in other resources and record findings</p><p class="tool">Discussion post</p></div>
-      <div class="s"><h3>Multi-factor scenario</h3><p>Weigh several factors in a new case to decide (analyze, then apply)</p><p class="tool">Multiple Choice</p></div>
+    <h2 id="s13">Six Ways to Use a Quiz Question</h2>
+    <div class="strategy-grid strategy-grid--six">
+      <div class="s"><div class="s-head"><svg class="s-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14"/><path d="M12 17.5h.01"/></svg><h3>Prediction</h3></div><p>Stop before the reveal and ask &ldquo;What happens next?&rdquo; Students commit to an answer, then watch to check it.</p><p class="tool">Multiple Choice before the reveal</p></div>
+      <div class="s"><div class="s-head"><svg class="s-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V6M16 20V12M22 20H2"/><path d="M14 4l3 3-3 3"/></svg><h3>Gated process</h3></div><p>Work a problem step by step. Students enter each step&rsquo;s answer before the video moves on, so they advance only as they go.</p><p class="tool">A quiz per step + Block advancing</p></div>
+      <div class="s"><div class="s-head"><svg class="s-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg><h3>Try it, then see it</h3></div><p>Students try a whole problem on their own, submit, and get immediate feedback, then watch the worked solution.</p><p class="tool">Quiz + answer explanation</p></div>
+      <div class="s"><div class="s-head"><svg class="s-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg><h3>Topic connection</h3></div><p>Ask how a concept from an earlier video connects to this one, so students pull it back from memory (retrieval practice).</p><p class="tool">Multiple Choice or Multiple Select</p></div>
+      <div class="s"><div class="s-head"><svg class="s-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5v14z"/><path d="M8 7h8M8 11h6"/></svg><h3>Assign tasks</h3></div><p>Students solve a problem from the book, a website, or a PDF, then submit the answer.</p><p class="tool">Fill in the Blank</p></div>
+      <div class="s"><div class="s-head"><svg class="s-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4M5 5l2.8 2.8M16.2 16.2L19 19M5 19l2.8-2.8M16.2 7.8L19 5"/></svg><h3>Multi-factor scenario</h3></div><p>Give a new case with several factors to weigh. Students analyze it and decide (analyze, then apply).</p><p class="tool">Multiple Choice</p></div>
     </div>
     <p class="slide-note">Adapted from eSAIL&rsquo;s July 2026 &ldquo;Beyond Play&rdquo; workshop, mapped to Panopto tools.</p>
     <div class="footer" aria-hidden="true"><span>Beyond Play: Designing Interactive Videos</span><span>Strategies</span></div>
